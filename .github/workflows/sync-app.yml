@@ -1,0 +1,34 @@
+name: Sync LiquidGlass Studio app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download single-file app
+        run: |
+          EXPECTED=02590408b2c791df275500278271210d07ceb6bc55617cf39cc68269c00a17b3
+          if [ ! -s index.html ] || [ "$(sha256sum index.html | cut -d' ' -f1)" != "$EXPECTED" ]; then
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 180 "https://aka.doubaocdn.com/s/8cGm2BeQcz" -o index.html
+            echo "$EXPECTED  index.html" | sha256sum -c -
+          fi
+
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync LiquidGlass Studio app into index.html"
+            git push
+          fi
