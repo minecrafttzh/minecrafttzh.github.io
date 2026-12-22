@@ -2,9 +2,2834 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>LiquidGlass Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>LiquidGlassKit · 液态玻璃工坊</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* ============================================================
+   基础与主题
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  --bg: #06080d;
+  --panel: rgba(16, 21, 31, .74);
+  --card: rgba(255, 255, 255, .038);
+  --line: rgba(255, 255, 255, .085);
+  --line-strong: rgba(255, 255, 255, .16);
+  --text: #eef3fa;
+  --muted: #8e9aae;
+  --faint: #5f6a7c;
+  --accent: #4da3ff;
+  --accent-2: #7ce7ff;
+  --danger: #ff6b7a;
+  --ok: #59e3a7;
+  --radius: 18px;
+  --font: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-num: "Manrope", "SF Pro Display", "Noto Sans SC", system-ui, sans-serif;
+  --topbar-h: 60px;
+}
+html, body { margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  min-height: 100%;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(48, 118, 255, .22), transparent 62%),
+    radial-gradient(820px 560px at 96% 108%, rgba(126, 74, 255, .18), transparent 62%),
+    radial-gradient(620px 420px at 78% 6%, rgba(56, 216, 255, .10), transparent 65%),
+    #06080d;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid rgba(124, 231, 255, .75); outline-offset: 2px; }
+svg { display: block; }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--topbar-h);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 20px;
+  background: rgba(7, 10, 16, .72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-orb {
+  width: 36px; height: 36px; border-radius: 12px; flex: none; position: relative; overflow: hidden;
+  background: linear-gradient(140deg, #1f5bff 0%, #22b8f0 38%, #8f5cff 72%, #ff5fa2 100%);
+  box-shadow: 0 6px 18px rgba(47, 107, 255, .42), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.brand-orb::before {
+  content: ""; position: absolute; inset: 5px 6px 6px 5px; border-radius: 9px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .62);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, .75), inset 0 -4px 8px rgba(255, 255, 255, .22);
+}
+.brand-orb::after {
+  content: ""; position: absolute; left: 9px; top: 8px; width: 12px; height: 5px; border-radius: 50%;
+  background: rgba(255, 255, 255, .85); filter: blur(1px);
+}
+.brand-text { min-width: 0; }
+.brand-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-num); font-weight: 800; font-size: 16px; letter-spacing: .01em; white-space: nowrap; }
+.brand-badge {
+  font-family: var(--font); font-size: 10px; font-weight: 600; letter-spacing: .04em;
+  padding: 2px 7px; border-radius: 999px; color: #d5f4ff;
+  background: linear-gradient(135deg, rgba(77, 163, 255, .32), rgba(124, 231, 255, .18));
+  border: 1px solid rgba(124, 231, 255, .4);
+}
+.brand-sub { font-size: 11px; color: var(--muted); margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.btn {
+  height: 38px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13px; font-weight: 600; letter-spacing: .01em; text-decoration: none; white-space: nowrap;
+  transition: transform .12s ease, background .15s, border-color .15s, filter .15s, opacity .15s;
+  user-select: none; -webkit-user-select: none;
+}
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  color: #f5fbff;
+  background: linear-gradient(135deg, #3b8cff 0%, #3bb7f5 55%, #5fe0ff 100%);
+  box-shadow: 0 8px 22px rgba(49, 132, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .42);
+}
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.ghost { color: #e7eef8; background: rgba(255, 255, 255, .06); border-color: var(--line-strong); }
+.btn.ghost:hover { background: rgba(255, 255, 255, .11); }
+.btn.small { height: 30px; padding: 0 11px; font-size: 11.5px; border-radius: 9px; }
+.icon-btn {
+  width: 34px; height: 34px; padding: 0; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: #b6c2d6; display: grid; place-items: center; transition: background .15s, color .15s, opacity .15s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.icon-btn:disabled { opacity: .28; pointer-events: none; }
+.text-btn { border: 0; background: none; padding: 2px 4px; color: var(--accent-2); font-size: 11.5px; font-weight: 500; border-radius: 6px; }
+.text-btn:hover { text-decoration: underline; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--accent-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ============================================================
+   布局
+   ============================================================ */
+.workspace { display: flex; height: calc(100vh - var(--topbar-h)); height: calc(100dvh - var(--topbar-h)); overflow: hidden; }
+.panel {
+  order: -1; width: 376px; flex: none; height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 14px 24px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent;
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.stage-col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px 14px 10px; gap: 10px; }
+
+.stage {
+  position: relative; flex: 1; min-height: 0; border-radius: 22px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(60, 110, 220, .10), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1.2px),
+    #090c13;
+  background-size: auto, 20px 20px, auto;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.stage.drag-active { border-color: rgba(124, 231, 255, .65); box-shadow: 0 0 0 3px rgba(77, 163, 255, .18), inset 0 0 60px rgba(77, 163, 255, .12); }
+.stage.drag-active::after {
+  content: "松开鼠标，载入图片"; position: absolute; inset: 12px; border-radius: 16px;
+  border: 1.5px dashed rgba(124, 231, 255, .7); display: grid; place-items: center;
+  font-size: 14px; font-weight: 600; color: #d9f5ff; background: rgba(8, 14, 26, .55); pointer-events: none; z-index: 5;
+}
+
+/* 空状态 */
+.stage-empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 26px; overflow: auto; }
+.empty-card {
+  width: min(680px, 100%); border-radius: 26px; padding: 30px 30px 24px; text-align: center;
+  border: 1.5px dashed rgba(255, 255, 255, .16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+}
+.empty-orb {
+  width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 24px; position: relative; overflow: hidden;
+  background: linear-gradient(140deg, #1f5bff, #22b8f0 40%, #8f5cff 74%, #ff5fa2);
+  box-shadow: 0 18px 44px rgba(47, 107, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.empty-orb::before {
+  content: ""; position: absolute; inset: 9px 10px 11px 9px; border-radius: 17px;
+  background: rgba(255, 255, 255, .15); border: 1.5px solid rgba(255, 255, 255, .68);
+  box-shadow: inset 0 4px 6px rgba(255, 255, 255, .8), inset 0 -8px 14px rgba(255, 255, 255, .22);
+}
+.empty-orb::after {
+  content: ""; position: absolute; left: 18px; top: 15px; width: 26px; height: 10px; border-radius: 50%;
+  background: rgba(255, 255, 255, .9); filter: blur(1.5px); transform: rotate(-18deg);
+}
+.empty-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+.empty-card p { margin: 0 auto 20px; max-width: 460px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.empty-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.empty-samples { border-top: 1px solid var(--line); padding-top: 16px; }
+.samples-label { display: block; font-size: 11.5px; color: var(--faint); letter-spacing: .04em; margin-bottom: 10px; }
+.sample-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.sample-btn {
+  position: relative; width: 118px; padding: 0; border-radius: 13px; overflow: hidden; border: 1px solid var(--line-strong);
+  background: #0c1018; transition: transform .15s ease, box-shadow .15s, border-color .15s; display: block;
+}
+.sample-btn:hover { transform: translateY(-2px); border-color: rgba(124, 231, 255, .55); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); }
+.sample-btn canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.sample-btn span {
+  position: absolute; left: 6px; bottom: 6px; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: rgba(5, 8, 14, .66); border: 1px solid rgba(255, 255, 255, .14); color: #e9f4ff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+/* 画布 */
+.canvas-shell { position: relative; line-height: 0; flex: none; border-radius: 12px; isolation: isolate; }
+.canvas-shell::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 28px 70px rgba(0, 0, 0, .55);
+}
+#glcanvas { display: block; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: default; background: #0a0d14; }
+#glcanvas.can-grab { cursor: grab; }
+#glcanvas.grabbing { cursor: grabbing; }
+.sel-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.sel-box {
+  position: absolute; border: 1.5px solid rgba(130, 220, 255, .95);
+  box-shadow: 0 0 0 1px rgba(4, 12, 24, .55), 0 0 0 4.5px rgba(77, 163, 255, .14);
+  transition: border-radius .06s linear;
+}
+.sel-box.merged { border-style: dashed; border-color: rgba(255, 214, 130, .95); box-shadow: 0 0 0 1px rgba(24, 12, 4, .5), 0 0 0 4.5px rgba(255, 190, 90, .12); }
+.sel-box .h {
+  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: auto;
+  display: grid; place-items: center; touch-action: none;
+}
+.sel-box .h::after {
+  content: ""; width: 11px; height: 11px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(10, 34, 66, .7), 0 2px 8px rgba(0, 0, 0, .5);
+}
+.sel-box .h.nw { left: 0; top: 0; cursor: nwse-resize; }
+.sel-box .h.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.sel-box .h.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.sel-box .h.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.size-badge {
+  position: absolute; z-index: 4; transform: translate(-50%, -100%); pointer-events: none;
+  padding: 3px 9px; border-radius: 8px; font-family: var(--font-num); font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  color: #e2f6ff; background: rgba(5, 8, 15, .88); border: 1px solid rgba(255, 255, 255, .18); white-space: nowrap; line-height: 1.5;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+}
+.compare-tag {
+  position: absolute; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%); pointer-events: none;
+  padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em;
+  background: rgba(5, 8, 15, .8); border: 1px solid rgba(255, 255, 255, .2); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+/* 舞台工具栏 */
+.stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px 2px; }
+.seg-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stage-bar-right { display: flex; align-items: center; gap: 6px; }
+.stage-bar-label { font-size: 11px; color: var(--faint); letter-spacing: .08em; margin-right: 2px; }
+.chip-btn {
+  height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .055); color: #dde6f3; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background .15s, border-color .15s, color .15s, transform .1s;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.chip-btn:hover { background: rgba(255, 255, 255, .1); border-color: var(--line-strong); }
+.chip-btn:active { transform: scale(.97); }
+.chip-btn .ico { width: 14px; height: 14px; }
+.chip-btn.toggle.active { border-color: rgba(124, 231, 255, .6); color: #d3f5ff; background: rgba(77, 163, 255, .17); }
+.chip-btn.toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .25); transition: background .15s, box-shadow .15s; }
+.chip-btn.toggle.active .dot { background: var(--accent-2); box-shadow: 0 0 8px rgba(124, 231, 255, .9); }
+
+/* ============================================================
+   面板卡片
+   ============================================================ */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+}
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 24px; }
+.sec-head h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; color: #eaf0f8; display: flex; align-items: center; gap: 6px; }
+.sec-tip, .sec-meta { font-size: 11px; color: var(--faint); font-weight: 400; letter-spacing: .01em; }
+.count { font-family: var(--font-num); font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #cfe0f5; }
+.hint { margin: 9px 2px 0; font-size: 11px; line-height: 1.6; color: var(--faint); }
+
+/* 图片卡片 */
+.img-row { display: flex; align-items: center; gap: 10px; }
+.img-thumb {
+  width: 66px; height: 50px; border-radius: 11px; flex: none; overflow: hidden; background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line); display: grid; place-items: center; color: var(--faint);
+}
+.img-thumb canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-info { flex: 1; min-width: 0; }
+.img-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.img-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 预设网格 */
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.preset-card {
+  position: relative; display: flex; flex-direction: column; gap: 7px; text-align: left;
+  padding: 8px 8px 9px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .032);
+  transition: border-color .15s, background .15s, transform .12s;
+}
+.preset-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .06); transform: translateY(-1px); }
+.preset-card.active { border-color: rgba(124, 231, 255, .72); background: rgba(77, 163, 255, .13); box-shadow: 0 0 0 1px rgba(124, 231, 255, .28) inset, 0 8px 22px rgba(30, 90, 200, .18); }
+.preset-card.active::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(135deg, #46b6ff, #7ce7ff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23061a2c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E") center / 10px no-repeat;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+.preset-chip {
+  position: relative; display: block; height: 44px; border-radius: 11px; overflow: hidden;
+  background: var(--chip-bg, linear-gradient(115deg, #1a5cff, #12c2e9 45%, #7f5cff 80%, #ff5fa2));
+}
+.preset-chip i {
+  position: absolute; inset: 5px 7px; border-radius: 8px; display: block;
+  background: rgba(255, 255, 255, var(--chip-tint, .2));
+  -webkit-backdrop-filter: blur(var(--chip-blur, 4px)) saturate(1.35); backdrop-filter: blur(var(--chip-blur, 4px)) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, .8), inset 0 -3px 7px rgba(255, 255, 255, .22), 0 3px 9px rgba(0, 0, 0, .28);
+}
+.preset-card[data-preset="prism"] .preset-chip i {
+  border-color: rgba(255, 255, 255, .68);
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, .85), inset 3px 0 7px rgba(255, 96, 200, .55), inset -3px 0 7px rgba(90, 220, 255, .62), 0 3px 9px rgba(0, 0, 0, .28);
+}
+.preset-card[data-preset="frost"] .preset-chip i { box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, .85), inset 0 0 14px rgba(255, 255, 255, .35), 0 3px 9px rgba(0, 0, 0, .25); }
+.preset-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.preset-name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.preset-name { font-size: 12.5px; font-weight: 600; color: #f2f6fc; white-space: nowrap; }
+.preset-name em { font-style: normal; font-family: var(--font-num); font-size: 9.5px; font-weight: 600; color: var(--faint); margin-left: 3px; letter-spacing: .02em; }
+.preset-tag { font-size: 9px; padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .07); color: #9fb2cc; flex: none; }
+.preset-tag.ext { background: rgba(255, 190, 96, .12); color: #ffcf8f; }
+.preset-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 元素列表 */
+.mini-switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.mini-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.mini-switch .track { width: 32px; height: 19px; border-radius: 999px; background: rgba(255, 255, 255, .14); position: relative; transition: background .18s; flex: none; }
+.mini-switch .track::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .18s cubic-bezier(.3, 1.4, .5, 1); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.mini-switch input:checked + .track { background: linear-gradient(135deg, #3b8cff, #5fd6ff); }
+.mini-switch input:checked + .track::after { transform: translateX(13px); }
+.mini-switch .lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.mini-switch input:checked ~ .lbl { color: #c9ecff; }
+
+.merge-note {
+  font-size: 11px; line-height: 1.6; color: #a9cbea; background: rgba(77, 163, 255, .1); border: 1px solid rgba(77, 163, 255, .24);
+  border-radius: 11px; padding: 8px 10px; margin-bottom: 9px;
+}
+.merge-slider-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; color: #cfe6fa; }
+.merge-slider-row span { flex: none; font-size: 11px; }
+.merge-slider-row input { flex: 1; min-width: 0; }
+.merge-slider-row em { font-style: normal; font-family: var(--font-num); font-size: 11px; width: 30px; text-align: right; }
+
+.layer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.layer-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, .028); border: 1px solid transparent; transition: background .14s, border-color .14s;
+}
+.layer-row:hover { background: rgba(255, 255, 255, .06); }
+.layer-row.selected { background: rgba(77, 163, 255, .15); border-color: rgba(124, 231, 255, .46); }
+.layer-ico { width: 28px; height: 28px; border-radius: 9px; background: rgba(255, 255, 255, .07); display: grid; place-items: center; color: #c9d6ea; flex: none; }
+.layer-row.selected .layer-ico { background: rgba(77, 163, 255, .24); color: #e2f6ff; }
+.layer-ico .ico { width: 15px; height: 15px; }
+.layer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.layer-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer-row.hidden-el .layer-ico, .layer-row.hidden-el .layer-main { opacity: .42; }
+.icon-mini { width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent; color: #93a1b7; display: grid; place-items: center; flex: none; transition: background .14s, color .14s; }
+.icon-mini:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.icon-mini.danger:hover { color: var(--danger); background: rgba(255, 107, 122, .12); }
+.icon-mini .ico { width: 15px; height: 15px; }
+.empty-layers { font-size: 11.5px; color: var(--faint); line-height: 1.7; padding: 8px 4px 4px; text-align: center; }
+
+/* 参数面板 */
+.pgroup { border-top: 1px solid var(--line); }
+.pgroup:first-child { border-top: 0; }
+.pg-head {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 2px 10px;
+  background: none; border: 0; font-size: 12.5px; font-weight: 600; color: #dfe8f5; letter-spacing: .02em;
+}
+.pg-head .chev { width: 15px; height: 15px; color: var(--faint); transition: transform .18s ease; }
+.pgroup:not(.open) .pg-head .chev { transform: rotate(-90deg); }
+.pg-body { display: flex; flex-direction: column; gap: 11px; padding: 2px 2px 14px; }
+.pgroup:not(.open) .pg-body { display: none; }
+
+.shape-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.shape-seg button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 11px;
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--line); color: #b9c6da; font-size: 11px; transition: all .14s;
+}
+.shape-seg button:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.shape-seg button.active { background: rgba(77, 163, 255, .2); border-color: rgba(124, 231, 255, .6); color: #e4f7ff; }
+.shape-seg .ico { width: 18px; height: 18px; }
+
+.size-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.size-row label { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+.num-wrap { flex: 1; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 9px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); min-width: 0; }
+.num-wrap:focus-within { border-color: rgba(124, 231, 255, .6); }
+.num-wrap input { width: 100%; min-width: 0; background: none; border: 0; outline: 0; font-family: var(--font-num); font-size: 12.5px; font-weight: 600; color: #eef5ff; padding: 0; -moz-appearance: textfield; appearance: textfield; }
+.num-wrap input::-webkit-outer-spin-button, .num-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num-wrap i { font-style: normal; font-size: 10px; color: var(--faint); }
+
+.prow { display: flex; flex-direction: column; gap: 6px; }
+.prow.disabled { display: none; }
+.prow-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prow-label { font-size: 11.5px; color: #b9c4d6; display: inline-flex; align-items: center; gap: 5px; }
+.prow-label .tip {
+  width: 14px; height: 14px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal;
+  font-size: 9px; font-weight: 700; color: #91a3bd; background: rgba(255, 255, 255, .09); cursor: help;
+}
+.prow-val { font-family: var(--font-num); font-size: 11.5px; font-weight: 700; color: #a9e8ff; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; --p: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, #3f9bff 0%, #6fdcff var(--p), rgba(255, 255, 255, .13) var(--p), rgba(255, 255, 255, .13) 100%);
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .13); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: linear-gradient(90deg, #3f9bff, #6fdcff); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; margin-top: -6px;
+  background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .5), 0 0 0 3px rgba(77, 163, 255, .2); transition: transform .12s;
+}
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .5), 0 0 0 3px rgba(77, 163, 255, .2); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]:disabled { opacity: .4; }
+
+.tint-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tint-ctl { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 216px; }
+.tint-ctl input[type="color"] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; cursor: pointer; flex: none; }
+.tint-ctl input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.tint-ctl input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
+.alpha-wrap { flex: 1; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.alpha-wrap input { flex: 1; min-width: 0; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
+
+.panel-foot { font-size: 10.5px; color: var(--faint); line-height: 1.7; padding: 2px 6px 6px; }
+.panel-foot code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; color: #8fa3bd; background: rgba(255, 255, 255, .06); padding: 1px 4px; border-radius: 4px; }
+
+/* 空面板状态 */
+.no-image .card[data-need-img] { display: none; }
+
+/* ============================================================
+   Toast / 导出弹窗
+   ============================================================ */
+.toast {
+  position: fixed; left: 50%; bottom: 82px; transform: translate(-50%, 10px); z-index: 300;
+  max-width: min(86vw, 460px); padding: 10px 18px; border-radius: 999px; text-align: center;
+  background: rgba(14, 19, 30, .92); border: 1px solid rgba(255, 255, 255, .16); color: #eef5ff;
+  font-size: 12.5px; line-height: 1.5; box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.modal-mask {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: rgba(3, 5, 10, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.modal {
+  width: min(560px, 100%); max-height: 92vh; overflow: auto; border-radius: 22px; padding: 16px 16px 14px;
+  background: linear-gradient(180deg, #131a27, #0d121c); border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+.modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+.modal-head h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(89, 227, 167, .8); }
+.modal-preview { border-radius: 14px; overflow: hidden; background: #05070c; border: 1px solid var(--line); display: grid; place-items: center; max-height: 50vh; }
+.modal-preview img { display: block; max-width: 100%; max-height: 50vh; object-fit: contain; }
+.modal-meta { text-align: center; font-family: var(--font-num); font-size: 12px; color: var(--muted); margin: 11px 0 12px; letter-spacing: .02em; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.modal-tip { margin: 11px 0 0; text-align: center; font-size: 11px; color: var(--faint); line-height: 1.6; }
+
+/* ============================================================
+   响应式（移动端）
+   ============================================================ */
+@media (max-width: 920px) {
+  :root { --topbar-h: 56px; }
+  html, body { height: auto; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-orb { width: 32px; height: 32px; border-radius: 10px; }
+  .brand-orb::before { inset: 4px 5px 5px 4px; border-radius: 8px; }
+  .brand-badge, .brand-sub, #btnUndo, #btnRedo, .top-sep { display: none; }
+  .brand-title { font-size: 15px; }
+  .top-actions { gap: 5px; }
+  .top-actions .btn { height: 34px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+
+  .workspace { display: block; height: auto; overflow: visible; }
+  .stage-col {
+    position: sticky; top: var(--topbar-h); z-index: 30;
+    padding: 8px 10px 8px; gap: 7px;
+    background: linear-gradient(180deg, rgba(6, 9, 15, .97) 0%, rgba(6, 9, 15, .9) 88%, rgba(6, 9, 15, .72) 100%);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  body:not(.has-image) .stage-col { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }
+  .stage { flex: none; height: clamp(220px, 37vh, 430px); border-radius: 18px; }
+  body:not(.has-image) .stage { height: auto; min-height: 300px; padding: 0; }
+  .stage-empty { padding: 16px 12px; }
+  .empty-card { padding: 20px 14px 16px; border-radius: 20px; }
+  .empty-orb { width: 58px; height: 58px; border-radius: 19px; margin-bottom: 12px; }
+  .empty-orb::before { inset: 7px 8px 9px 7px; border-radius: 13px; }
+  .empty-card h2 { font-size: 16px; }
+  .empty-card p { font-size: 12px; margin-bottom: 14px; }
+  .empty-actions { margin-bottom: 16px; }
+  .sample-btn { width: 92px; }
+  .stage-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 0 0 2px; gap: 6px; scrollbar-width: none; }
+  .stage-bar::-webkit-scrollbar { display: none; }
+  .stage-bar-label { display: none; }
+  .stage-bar-right { flex: none; }
+  .seg-group, .stage-bar-right { flex-wrap: nowrap; flex: none; }
+  .chip-btn { height: 32px; padding: 0 10px; font-size: 12px; flex: none; }
+  .panel { order: 0; width: auto; height: auto; overflow: visible; padding: 12px 10px 32px; border-right: 0; -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; }
+  .card { padding: 13px 12px; border-radius: 16px; }
+  .preset-chip { height: 40px; }
+  .panel-foot { padding-bottom: 12px; }
+  .toast { bottom: 22px; }
+  .modal-mask { padding: 14px; }
+}
+@media (max-width: 380px) {
+  .preset-grid { gap: 6px; }
+  .preset-desc { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
 </head>
-<body>
-<p>LiquidGlass Studio — <a href="https://github.com/minecrafttzh/liquidglass-studio">minecrafttzh/liquidglass-studio</a></p>
+<body class="no-image">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-orb" aria-hidden="true"></div>
+    <div class="brand-text">
+      <div class="brand-title">LiquidGlassKit <span class="brand-badge">Web 移植版</span></div>
+      <div class="brand-sub">把 iOS 26 的液态玻璃材质，放进你的图片</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnUndo" title="撤销 (Ctrl/⌘ Z)" aria-label="撤销" disabled>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v1"/></svg>
+    </button>
+    <button class="icon-btn" id="btnRedo" title="重做 (Ctrl/⌘ Shift Z)" aria-label="重做" disabled>
+      <svg class="ico" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0-6 6v1"/></svg>
+    </button>
+    <span class="top-sep" style="width:1px;height:20px;background:var(--line);margin:0 4px"></span>
+    <button class="btn ghost" id="btnPickTop">导入图片</button>
+    <button class="btn primary" id="btnExportTop">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+      <span>导出 PNG</span>
+    </button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="stage-col" aria-label="画布">
+    <div class="stage" id="stage">
+      <!-- 空状态 -->
+      <div class="stage-empty" id="stageEmpty">
+        <div class="empty-card" id="dropZone">
+          <div class="empty-orb" aria-hidden="true"></div>
+          <h2>选择一张图片，开始制作液态玻璃</h2>
+          <p>把图片拖到这里，或从文件 / 相册选择；也可以直接 <b>Ctrl / ⌘ + V</b> 粘贴剪贴板里的图片。<br>随后在图片上添加玻璃元素，调节样式，一键导出 PNG。</p>
+          <div class="empty-actions">
+            <button class="btn primary" id="btnPickEmpty">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+              <span>选择图片</span>
+            </button>
+          </div>
+          <div class="empty-samples">
+            <span class="samples-label">没有图片？试试内置示例</span>
+            <div class="sample-row" id="sampleRow"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 画布 -->
+      <div class="canvas-shell" id="canvasShell" hidden>
+        <canvas id="glcanvas"></canvas>
+        <div class="sel-layer" id="selLayer">
+          <div class="sel-box" id="selBox" hidden>
+            <span class="h nw" data-handle="nw"></span>
+            <span class="h ne" data-handle="ne"></span>
+            <span class="h sw" data-handle="sw"></span>
+            <span class="h se" data-handle="se"></span>
+          </div>
+          <div class="size-badge" id="sizeBadge" hidden></div>
+          <div class="compare-tag" id="compareTag" hidden>原图</div>
+        </div>
+      </div>
+    </div>
+    <!-- 舞台工具条 -->
+    <div class="stage-bar" id="stageBar" hidden>
+      <div class="seg-group">
+        <span class="stage-bar-label">添加玻璃</span>
+        <button class="chip-btn" data-add="rect" title="添加一块圆角矩形玻璃">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3.5"/></svg><span>圆角卡片</span>
+        </button>
+        <button class="chip-btn" data-add="capsule" title="添加一枚胶囊玻璃">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/></svg><span>胶囊</span>
+        </button>
+        <button class="chip-btn" data-add="circle" title="添加一颗圆形玻璃">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>圆形</span>
+        </button>
+      </div>
+      <div class="stage-bar-right">
+        <button class="chip-btn toggle" id="btnMerge" title="LiquidGlassContainerEffect：把多个玻璃平滑融合为同一块">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="5.2"/><circle cx="14.5" cy="12" r="5.2"/></svg><span>容器融合</span><i class="dot"></i>
+        </button>
+        <button class="chip-btn" id="btnCompare" title="按住查看未加玻璃的原图">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14"/></svg><span>按住对比原图</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="控制面板">
+    <!-- 图片 -->
+    <section class="card" id="secImage">
+      <div class="sec-head"><h2>图片</h2><span class="sec-meta" id="imgDims">—</span></div>
+      <div class="img-row">
+        <div class="img-thumb" id="imgThumb">
+          <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+        </div>
+        <div class="img-info">
+          <div class="img-name" id="imgName">尚未选择图片</div>
+          <div class="img-sub" id="imgSub">JPG / PNG / WebP / GIF 首帧 · 支持粘贴</div>
+        </div>
+        <button class="btn small ghost" id="btnPick">选择…</button>
+      </div>
+    </section>
+
+    <!-- 样式预设 -->
+    <section class="card" data-need-img id="secPresets">
+      <div class="sec-head"><h2>玻璃样式</h2><span class="sec-tip">LiquidGlassKit 预设 + 衍生</span></div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <p class="hint">点击样式应用到选中的玻璃；未选中时设为新玻璃的默认样式。</p>
+    </section>
+
+    <!-- 元素列表 -->
+    <section class="card" data-need-img id="secLayers">
+      <div class="sec-head">
+        <h2>玻璃元素 <span class="count" id="layerCount">0</span></h2>
+        <label class="mini-switch" title="LiquidGlassContainerEffect：把多个玻璃平滑融合成同一块">
+          <input type="checkbox" id="chkMerge"><span class="track"></span><span class="lbl">容器融合</span>
+        </label>
+      </div>
+      <div class="merge-note" id="mergeNote" hidden>
+        容器融合已开启：所有可见玻璃合并渲染为同一块，参数取自当前选中的玻璃。
+        <div class="merge-slider-row">
+          <span>融合平滑度</span>
+          <input type="range" id="rngMergeSmooth" min="0.02" max="0.4" step="0.01" value="0.2">
+          <em id="valMergeSmooth">0.20</em>
+        </div>
+      </div>
+      <ul class="layer-list" id="layerList"></ul>
+      <div class="empty-layers" id="emptyLayers" hidden>还没有玻璃元素。点画布下方的「添加玻璃」按钮开始。</div>
+    </section>
+
+    <!-- 参数 -->
+    <section class="card params-card" data-need-img id="secParams" hidden>
+      <div class="sec-head">
+        <h2>参数 <span class="sec-tip" id="paramTarget"></span></h2>
+        <button class="text-btn" id="btnResetPreset" title="把参数恢复为当前样式的预设值">恢复预设</button>
+      </div>
+      <div id="paramsBody"></div>
+    </section>
+
+    <footer class="panel-foot">
+      着色器移植自 <b>DnV1eX/LiquidGlassKit</b> 的 <code>LiquidGlassFragment.metal</code>，以 WebGL2 / GLSL ES 3.0 重写：SDF 圆角矩形、Smooth Union 形状融合、折射与色散、菲涅尔反射、LCH 高光。参数沿用原库预设，并随元素高度自适应缩放。
+    </footer>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 导出结果 -->
+<div class="modal-mask" id="exportModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-head">
+      <h3 id="exportTitle">导出完成</h3>
+      <button class="icon-btn" id="btnCloseExport" aria-label="关闭">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-preview"><img id="exportPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="导出的 PNG 预览"></div>
+    <div class="modal-meta" id="exportMeta"></div>
+    <div class="modal-actions">
+      <a class="btn primary" id="btnDownload" download="liquidglass.png">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+        <span>下载 PNG</span>
+      </a>
+      <button class="btn ghost" id="btnCopyImg" hidden>复制到剪贴板</button>
+    </div>
+    <p class="modal-tip">已尝试自动下载；若没有开始，请点「下载 PNG」，或在移动端长按上方图片保存。</p>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script>
+'use strict';
+/* ============================================================================
+ *  LiquidGlassKit · 液态玻璃工坊（单文件 WebGL2 移植版）
+ *  着色器来源：DnV1eX/LiquidGlassKit — Sources/LiquidGlassKit/LiquidGlassFragment.metal
+ *  1) Metal -> GLSL ES 3.00 完整移植（SDF / smooth union / 折射色散 / 菲涅尔 / LCH 高光）
+ *  2) 预设：Regular / Lens / Thumb 取自 LiquidGlassView.swift，Clear / Prism / Frost 为衍生
+ * ========================================================================== */
+
+/* ------------------------------ 工具 ------------------------------ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const PI = Math.PI;
+let uidSeq = 1;
+const uid = () => 'g' + (uidSeq++) + '_' + Math.random().toString(36).slice(2, 6);
+const fmtSize = (bytes) => bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : (bytes / 1024).toFixed(0) + ' KB';
+const hex2 = (n) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0');
+const rgbToHex = (r, g, b) => '#' + hex2(r * 255) + hex2(g * 255) + hex2(b * 255);
+const hexToRgb = (hex) => {
+  const h = hex.replace('#', '');
+  return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+};
+
+/* ------------------------------ 图标 ------------------------------ */
+const I = {
+  rect: '<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3.5"/></svg>',
+  capsule: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/></svg>',
+  circle: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
+  eye: '<svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>',
+  eyeOff: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.5 6a10.6 10.6 0 0 1 2.5-.3c6.4 0 10 6.3 10 6.3a17 17 0 0 1-3.3 4.1"/><path d="M6.4 7.6A16 16 0 0 0 2 12s3.6 6.3 10 6.3c1.5 0 2.8-.3 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  trash: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="m6.2 7 .9 12.5h9.8L17.8 7"/></svg>',
+  copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  chev: '<svg class="ico chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
+};
+
+/* ============================================================================
+ *  玻璃样式预设
+ *  单位说明：长度类参数沿用 LiquidGlassKit 的「pt」数值，渲染时乘以 k = 元素视口高度 / 48
+ *  （即按元素高度等比缩放，复现原库在 40~70pt 控件上的观感）。
+ * ========================================================================== */
+const REF_HEIGHT = 48;
+const PRESET_ORDER = ['regular', 'clear', 'lens', 'thumb', 'prism', 'frost'];
+const PRESETS = {
+  regular: {
+    name: '常规', en: 'Regular', tag: '原版', ext: false,
+    desc: '磨砂半透明 + 冷白着色，最经典的 iOS 26 常规材质',
+    chip: { bg: 'linear-gradient(115deg,#1a5cff,#12c2e9 45%,#7f5cff 80%,#ff5fa2)', tint: 0.48, blur: 7 },
+    params: {
+      glassThickness: 10, refractiveIndex: 1.5, dispersionStrength: 5,
+      fresnelDistanceRange: 70, fresnelIntensity: 0, fresnelEdgeSharpness: 0,
+      glareDistanceRange: 30, glareAngleConvergence: 0.1, glareOppositeSideBias: 1,
+      glareIntensity: 0.1, glareEdgeSharpness: -0.15, glareDirectionOffset: -PI / 4,
+      tint: [0.9023525731, 0.9509486998, 1.0, 0.8002892298],
+      bgBlur: 4.0, bgSize: 1.0, shadow: false, effectScale: 1, roundness: 2
+    }
+  },
+  clear: {
+    name: '清透', en: 'Clear', tag: '衍生', ext: true,
+    desc: '近乎全透，只留边缘折射与一道细高光',
+    chip: { bg: 'linear-gradient(115deg,#0f7bff,#19d3c5 50%,#ffb347)', tint: 0.07, blur: 1 },
+    params: {
+      glassThickness: 8, refractiveIndex: 1.45, dispersionStrength: 10,
+      fresnelDistanceRange: 70, fresnelIntensity: 0.07, fresnelEdgeSharpness: -0.16,
+      glareDistanceRange: 30, glareAngleConvergence: 0.1, glareOppositeSideBias: 1,
+      glareIntensity: 0.16, glareEdgeSharpness: -0.1, glareDirectionOffset: -PI / 4,
+      tint: [1, 1, 1, 0.07],
+      bgBlur: 0.6, bgSize: 1.0, shadow: true, effectScale: 1, roundness: 2
+    }
+  },
+  lens: {
+    name: '镜头', en: 'Lens', tag: '原版', ext: false,
+    desc: 'LiquidLensView 预设：色散 15、轻微广角取景',
+    chip: { bg: 'radial-gradient(circle at 24% 18%,#ffd36e,#ff5fa2 32%,#6a5cff 64%,#12c2e9)', tint: 0.06, blur: 0.5 },
+    params: {
+      glassThickness: 6, refractiveIndex: 1.1, dispersionStrength: 15,
+      fresnelDistanceRange: 70, fresnelIntensity: 0, fresnelEdgeSharpness: 0,
+      glareDistanceRange: 30, glareAngleConvergence: 0.1, glareOppositeSideBias: 1,
+      glareIntensity: 0.1, glareEdgeSharpness: -0.1, glareDirectionOffset: -PI / 4,
+      tint: [1, 1, 1, 0],
+      bgBlur: 0, bgSize: 1.1, shadow: true, effectScale: 1, roundness: 2
+    }
+  },
+  thumb: {
+    name: '拇指', en: 'Thumb', tag: '原版', ext: false,
+    desc: '滑块 / 开关拇指玻璃：通透弯月高光与柔和投影',
+    chip: { bg: 'linear-gradient(115deg,#0fa36b,#12c2e9 55%,#4f46e5)', tint: 0.16, blur: 1.5 },
+    params: {
+      glassThickness: 10, refractiveIndex: 1.11, dispersionStrength: 5,
+      fresnelDistanceRange: 70, fresnelIntensity: 0, fresnelEdgeSharpness: 0,
+      glareDistanceRange: 30, glareAngleConvergence: 0, glareOppositeSideBias: 0,
+      glareIntensity: 0.01, glareEdgeSharpness: -0.2, glareDirectionOffset: PI * 0.9,
+      tint: [0.9, 0.95, 1.0, 0.15],
+      bgBlur: 0, bgSize: 1.0, shadow: true, effectScale: 1, roundness: 2
+    }
+  },
+  prism: {
+    name: '棱镜', en: 'Prism', tag: '衍生', ext: true,
+    desc: '高折射率 + 强色散，边缘出现彩虹色边',
+    chip: { bg: 'conic-gradient(from 210deg,#ff5fa2,#ffd36e,#52e5a8,#12c2e9,#7f5cff,#ff5fa2)', tint: 0.08, blur: 0.5 },
+    params: {
+      glassThickness: 15, refractiveIndex: 1.62, dispersionStrength: 20,
+      fresnelDistanceRange: 70, fresnelIntensity: 0.09, fresnelEdgeSharpness: -0.12,
+      glareDistanceRange: 30, glareAngleConvergence: 0.15, glareOppositeSideBias: 1.3,
+      glareIntensity: 0.2, glareEdgeSharpness: -0.08, glareDirectionOffset: -PI / 4 + 0.5,
+      tint: [0.92, 0.97, 1.0, 0.08],
+      bgBlur: 0, bgSize: 1.03, shadow: true, effectScale: 1, roundness: 2
+    }
+  },
+  frost: {
+    name: '冰霜', en: 'Frost', tag: '衍生', ext: true,
+    desc: '重度背景模糊 + 乳白磨砂，像结了一层霜',
+    chip: { bg: 'linear-gradient(115deg,#6b7cff,#ff8fb3 55%,#ffd36e)', tint: 0.55, blur: 10 },
+    params: {
+      glassThickness: 9, refractiveIndex: 1.35, dispersionStrength: 3,
+      fresnelDistanceRange: 70, fresnelIntensity: 0.08, fresnelEdgeSharpness: -0.1,
+      glareDistanceRange: 30, glareAngleConvergence: 0.1, glareOppositeSideBias: 0.8,
+      glareIntensity: 0.08, glareEdgeSharpness: -0.2, glareDirectionOffset: -PI / 4,
+      tint: [0.95, 0.97, 1.0, 0.55],
+      bgBlur: 9, bgSize: 1.0, shadow: false, effectScale: 1, roundness: 2
+    }
+  }
+};
+
+/* ============================================================================
+ *  GLSL 着色器（WebGL2 / GLSL ES 3.00）
+ * ========================================================================== */
+const GLSL_VERT = `#version 300 es
+void main(){
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const GLSL_BASE = `#version 300 es
+precision highp float;
+uniform sampler2D u_image;
+uniform vec2 u_outSize;
+out vec4 o;
+void main(){
+  vec2 uv = vec2(gl_FragCoord.x / u_outSize.x, 1.0 - gl_FragCoord.y / u_outSize.y);
+  o = vec4(texture(u_image, uv).rgb, 1.0);
+}`;
+
+const GLSL_BLUR = `#version 300 es
+precision highp float;
+uniform sampler2D u_tex;
+uniform vec2 u_outSize;
+uniform vec2 u_dir;
+uniform float u_sigma;
+out vec4 o;
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_outSize;
+  int R = int(min(ceil(u_sigma * 3.0), 48.0));
+  float inv2s2 = 0.5 / max(u_sigma * u_sigma, 1e-6);
+  vec3 sum = texture(u_tex, uv).rgb;
+  float wsum = 1.0;
+  for (int i = 1; i <= 48; i++) {
+    if (i > R) break;
+    float w = exp(-float(i * i) * inv2s2);
+    vec2 off = u_dir * (float(i) / u_outSize);
+    sum += (texture(u_tex, uv + off).rgb + texture(u_tex, uv - off).rgb) * w;
+    wsum += 2.0 * w;
+  }
+  o = vec4(sum / wsum, 1.0);
+}`;
+
+/* 移植自 LiquidGlassFragment.metal */
+const GLSL_GLASS = `#version 300 es
+precision highp float;
+precision highp int;
+
+#define MAX_RECTS 16
+const float PI = 3.141592653589793;
+// Refractive indices for chromatic dispersion (simulating glass-like prismatic effects)
+const float REFRACTIVE_RED   = 0.98;
+const float REFRACTIVE_GREEN = 1.0;
+const float REFRACTIVE_BLUE  = 1.02;
+
+uniform sampler2D u_image;
+uniform vec2  u_imageSize;      // natural image size (px)
+uniform vec2  u_viewOrigin;     // glass viewport top-left in image px (top-left origin)
+uniform vec2  u_viewSize;       // glass viewport size in image px
+uniform vec2  u_renderOrigin;   // viewport bottom-left in gl_FragCoord px
+uniform float u_renderScale;    // device px per image px
+uniform float u_bgSize;         // capture size coefficient (backgroundTextureSizeCoefficient)
+
+uniform float u_smoothness;     // shapeMergeSmoothness (normalized by view height)
+uniform float u_cornerRadius;   // corner radius in image px (already scaled)
+uniform float u_roundness;      // cornerRoundnessExponent: 1 diamond / 2 circle / 4 squircle
+uniform vec4  u_tint;           // materialTint RGBA
+uniform float u_thickness;      // glassThickness
+uniform float u_ior;            // refractiveIndex
+uniform float u_dispersion;     // dispersionStrength
+uniform float u_fresnelRange;   // fresnelDistanceRange
+uniform float u_fresnelIntensity;
+uniform float u_fresnelSharp;   // fresnelEdgeSharpness
+uniform float u_glareRange;     // glareDistanceRange
+uniform float u_glareConvergence; // glareAngleConvergence
+uniform float u_glareOpposite;  // glareOppositeSideBias
+uniform float u_glareIntensity;
+uniform float u_glareSharp;     // glareEdgeSharpness
+uniform float u_glareDir;       // glareDirectionOffset (radians)
+uniform int   u_rectCount;
+uniform vec4  u_rects[MAX_RECTS]; // x,y,w,h relative to viewport (image px)
+uniform float u_normalScale;    // k: global effect scale
+uniform float u_shadow;         // 0 / 1
+out vec4 outColor;
+
+// ---- SDF primitives & operations (ported from the Metal shader) ----
+float superellipseCornerSDF(vec2 point, float radius, float exponent){
+    point = abs(point);
+    float value = pow(pow(point.x, exponent) + pow(point.y, exponent), 1.0 / exponent);
+    return value - radius;
+}
+
+float roundedRectangleSDF(vec2 fragmentCoord, vec4 rect, float cornerRadius, float roundnessExponent){
+    vec2 rectOrigin = rect.xy;
+    vec2 rectSize = rect.zw;
+    vec2 rectCenter = rectOrigin + rectSize * 0.5;
+    vec2 point = fragmentCoord - rectCenter;
+    vec2 halfExtents = rectSize * 0.5;
+    vec2 edgeDistance = abs(point) - halfExtents;
+    float r = min(cornerRadius, min(halfExtents.x, halfExtents.y));
+    if (edgeDistance.x > -r && edgeDistance.y > -r && r > 0.0) {
+        vec2 cornerCenter = sign(point) * (halfExtents - vec2(r));
+        vec2 cornerRelativePoint = point - cornerCenter;
+        return superellipseCornerSDF(cornerRelativePoint, r, roundnessExponent);
+    }
+    return min(max(edgeDistance.x, edgeDistance.y), 0.0) + length(max(edgeDistance, 0.0));
+}
+
+float smoothUnion(float distanceA, float distanceB, float smoothness){
+    if (smoothness <= 1e-6) return min(distanceA, distanceB);
+    float hermite = clamp(0.5 + 0.5 * (distanceB - distanceA) / smoothness, 0.0, 1.0);
+    return mix(distanceB, distanceA, hermite) - smoothness * hermite * (1.0 - hermite);
+}
+
+float primaryShapeSDF(vec2 fragmentCoord){
+    float combinedDistance = 1e10;
+    for (int i = 0; i < MAX_RECTS; i++) {
+        if (i >= u_rectCount) break;
+        vec4 rect = u_rects[i];
+        if (rect.z <= 0.0 || rect.w <= 0.0) continue;
+        float rectDistance = roundedRectangleSDF(fragmentCoord, rect, u_cornerRadius, u_roundness);
+        float normalizedRectDist = rectDistance / u_viewSize.y;
+        if (combinedDistance > 1e9) combinedDistance = normalizedRectDist;
+        else combinedDistance = smoothUnion(combinedDistance, normalizedRectDist, u_smoothness);
+    }
+    return combinedDistance;
+}
+
+// Surface normal from SDF gradient (image-space epsilon so preview == export)
+vec2 computeSurfaceNormal(vec2 fragmentCoord){
+    float eps = 1.0;
+    float dx = primaryShapeSDF(fragmentCoord + vec2(eps, 0.0)) - primaryShapeSDF(fragmentCoord - vec2(eps, 0.0));
+    float dy = primaryShapeSDF(fragmentCoord + vec2(0.0, eps)) - primaryShapeSDF(fragmentCoord - vec2(0.0, eps));
+    vec2 gradient = vec2(dx, dy) / (2.0 * eps);
+    return gradient * 1.414213562 * 1000.0 * u_normalScale;
+}
+
+// ---- sRGB <-> CIE LAB / LCH (perceptual lightness & chroma boosts) ----
+vec3 srgbToLinear(vec3 c){
+    c = clamp(c, 0.0, 1.0);
+    vec3 lo = c / 12.92;
+    vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
+    return mix(lo, hi, step(vec3(0.04045), c));
+}
+vec3 linearToSrgb(vec3 c){
+    c = clamp(c, 0.0, 1.0);
+    vec3 lo = c * 12.92;
+    vec3 hi = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
+    return mix(lo, hi, step(vec3(0.0031308), c));
+}
+vec3 srgbToXyz(vec3 c){
+    vec3 l = srgbToLinear(c);
+    return vec3(
+        dot(l, vec3(0.4124564, 0.3575761, 0.1804375)),
+        dot(l, vec3(0.2126729, 0.7151522, 0.0721750)),
+        dot(l, vec3(0.0193339, 0.1191920, 0.9503041)));
+}
+vec3 xyzToSrgb(vec3 xyz){
+    vec3 l = vec3(
+        dot(xyz, vec3( 3.2404542, -1.5371385, -0.4985314)),
+        dot(xyz, vec3(-0.9692660,  1.8760108,  0.0415560)),
+        dot(xyz, vec3( 0.0556434, -0.2040259,  1.0572252)));
+    return linearToSrgb(l);
+}
+float labF(float t){
+    return t > 0.008856451679 ? pow(t, 1.0 / 3.0) : 7.787037037 * t + 16.0 / 116.0;
+}
+vec3 xyzToLab(vec3 xyz){
+    vec3 s = xyz / vec3(0.95047, 1.0, 1.08883);
+    vec3 f = vec3(labF(s.x), labF(s.y), labF(s.z));
+    return vec3(116.0 * f.y - 16.0, 500.0 * (f.x - f.y), 200.0 * (f.y - f.z));
+}
+vec3 srgbToLch(vec3 c){
+    vec3 lab = xyzToLab(srgbToXyz(c));
+    float C = sqrt(lab.y * lab.y + lab.z * lab.z);
+    float h = C > 1e-5 ? atan(lab.z, lab.y) : 0.0;
+    return vec3(lab.x, C, h);
+}
+float labInvF(float t){
+    return t > 0.2068965517 ? t * t * t : 0.1284185493 * (t - 0.1379310344);
+}
+vec3 labToXyz(vec3 lab){
+    float fy = (lab.x + 16.0) / 116.0;
+    float fx = fy + lab.y / 500.0;
+    float fz = fy - lab.z / 200.0;
+    return vec3(0.95047 * labInvF(fx), 1.0 * labInvF(fy), 1.08883 * labInvF(fz));
+}
+vec3 lchToSrgb(vec3 lch){
+    vec3 lab = vec3(lch.x, lch.y * cos(lch.z), lch.y * sin(lch.z));
+    return xyzToSrgb(labToXyz(lab));
+}
+
+float vectorToAngle(vec2 v){
+    float a = atan(v.y, v.x);
+    return a < 0.0 ? a + 2.0 * PI : a;
+}
+
+// ---- Background capture sampling ----
+// 复现原库的背景捕获：view 的 uv(0..1) 映射到以 view 中心、缩放 u_bgSize 倍的捕获区域，并 clamp 到其边界。
+vec2 captureToImage(vec2 cu){
+    return u_viewOrigin + u_viewSize * 0.5 + (cu - 0.5) * u_viewSize * u_bgSize;
+}
+vec4 sampleBackground(vec2 viewUv){
+    vec2 cu = clamp(viewUv, 0.0, 1.0);
+    vec2 imgPx = captureToImage(cu);
+    // 显式 LOD：本函数在折射边缘的非一致控制流里被调用（depth==thickness 处分支切换），
+    // 隐式导数的 LOD 在部分 GPU 上会因 2x2 像素块跨分支取到垃圾值（采到最粗 mip），
+    // 留下沿玻璃内侧的虚线状伪影。采样密度恒为 bgSize/renderScale 个纹素/像素，直接解析求 LOD。
+    float lod = clamp(log2(max(u_bgSize, 1e-4) / max(u_renderScale, 1e-4)), 0.0, 6.0);
+    vec4 c = textureLod(u_image, imgPx / u_imageSize, lod);
+    return vec4(c.rgb, 1.0);
+}
+vec4 sampleDispersion(vec2 baseUv, vec2 offset, float disp){
+    vec4 r = sampleBackground(baseUv + offset * (1.0 - (REFRACTIVE_RED - 1.0) * disp));
+    vec4 g = sampleBackground(baseUv + offset * (1.0 - (REFRACTIVE_GREEN - 1.0) * disp));
+    vec4 b = sampleBackground(baseUv + offset * (1.0 - (REFRACTIVE_BLUE - 1.0) * disp));
+    return vec4(r.r, g.g, b.b, 1.0);
+}
+
+void main(){
+    vec2 localPx = vec2(
+        (gl_FragCoord.x - u_renderOrigin.x) / u_renderScale,
+        u_viewSize.y - (gl_FragCoord.y - u_renderOrigin.y) / u_renderScale);
+    vec2 viewUv = localPx / u_viewSize;
+    float viewH = u_viewSize.y;
+    float k = u_normalScale;
+
+    float shapeDistance = primaryShapeSDF(localPx);
+    vec4 glass = vec4(0.0);
+
+    if (shapeDistance < 0.005) {
+        // --- Refraction: fake parallax depth -> Snell's law ---
+        float normalizedDepth = -shapeDistance * viewH;
+        float thickness = max(u_thickness, 0.001);
+        float depthRatio = clamp(1.0 - normalizedDepth / thickness, 0.0, 1.0);
+        float incidentAngle = asin(pow(depthRatio, 2.0));
+        float transmittedAngle = asin(clamp(sin(incidentAngle) / max(u_ior, 0.5), -1.0, 1.0));
+        float edgeShiftFactor = -tan(transmittedAngle - incidentAngle);
+        if (normalizedDepth >= thickness) edgeShiftFactor = 0.0;
+
+        if (edgeShiftFactor <= 0.0) {
+            // Interior / beyond refraction depth: plain background + material tint
+            glass = sampleBackground(viewUv);
+            glass = mix(glass, vec4(u_tint.rgb, 1.0), u_tint.a * 0.8);
+        } else {
+            vec2 surfaceNormal = computeSurfaceNormal(localPx);
+            float nLen = length(surfaceNormal);
+            vec2 nDir = nLen > 1e-9 ? surfaceNormal / nLen : vec2(0.0, -1.0);
+            vec2 offsetUv = -surfaceNormal * edgeShiftFactor * 0.05 * vec2(viewH / u_viewSize.x, 1.0);
+            vec4 refracted = sampleDispersion(viewUv, offsetUv, u_dispersion);
+            vec3 col = mix(refracted.rgb, u_tint.rgb, u_tint.a * 0.8);
+
+            // --- Fresnel: LCH-lightness boosted rim reflection ---
+            float fresnelBase = 1.0 + shapeDistance * viewH * k / 1500.0 * pow(500.0 / max(u_fresnelRange, 1.0), 2.0) + u_fresnelSharp;
+            float fresnelValue = clamp(pow(max(fresnelBase, 0.0), 5.0), 0.0, 1.0);
+            vec3 fresnelBaseTint = mix(vec3(1.0), u_tint.rgb, u_tint.a * 0.5);
+            vec3 fresnelLch = srgbToLch(fresnelBaseTint);
+            fresnelLch.x = clamp(fresnelLch.x + 20.0 * fresnelValue * u_fresnelIntensity, 0.0, 100.0);
+            float fresnelMix = clamp(fresnelValue * u_fresnelIntensity * 0.7 * nLen, 0.0, 1.0);
+            col = mix(col, lchToSrgb(fresnelLch), fresnelMix);
+
+            // --- Glare: directional specular highlight (lightness + chroma boost) ---
+            float glareGeomBase = 1.0 + shapeDistance * viewH * k / 1500.0 * pow(500.0 / max(u_glareRange, 1.0), 2.0) + u_glareSharp;
+            float glareGeometryValue = clamp(pow(max(glareGeomBase, 0.0), 5.0), 0.0, 1.0);
+            float glareAngle = (vectorToAngle(nDir) - PI / 4.0 + u_glareDir) * 2.0;
+            int isFarSide = 0;
+            if ((glareAngle > PI * 1.5 && glareAngle < PI * 3.5) || glareAngle < PI * (-0.5)) isFarSide = 1;
+            float angularGlare = (0.5 + sin(glareAngle) * 0.5) * (isFarSide == 1 ? 1.2 * u_glareOpposite : 1.2) * u_glareIntensity;
+            angularGlare = clamp(pow(max(angularGlare, 0.0), 0.1 + u_glareConvergence * 2.0), 0.0, 1.0);
+
+            vec3 baseGlare = mix(refracted.rgb, u_tint.rgb, u_tint.a * 0.5);
+            vec3 glareLch = srgbToLch(baseGlare);
+            float g = angularGlare * glareGeometryValue;
+            glareLch.x = clamp(glareLch.x + 150.0 * g, 0.0, 120.0);
+            glareLch.y = max(glareLch.y + 30.0 * g, 0.0);
+            float glareMix = clamp(g * nLen, 0.0, 1.0);
+            col = mix(col, lchToSrgb(glareLch), glareMix);
+            glass = vec4(col, 1.0);
+        }
+    }
+    // Boundary anti-aliasing (smoothstep blend, premultiplied output)
+    float glassA = 1.0 - smoothstep(-0.01, 0.005, shapeDistance);
+
+    // Soft shadow overlay (ShadowView in LiquidGlassKit; multiply-ish darkening around the shape)
+    float shadowA = 0.0;
+    if (u_shadow > 0.0) {
+        float sdShadow = primaryShapeSDF(localPx - vec2(0.0, 3.0 * k)) * viewH;
+        shadowA = u_shadow * 0.22 * (1.0 - smoothstep(-1.0 * k, 4.0 * k, sdShadow));
+        shadowA *= (1.0 - glassA);
+    }
+    outColor = vec4(glass.rgb * glassA, glassA + shadowA);
+}`;
+
+/* ============================================================================
+ *  GlassRenderer — WebGL2 渲染器
+ * ========================================================================== */
+class GlassRenderer {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas;
+    this.gl = canvas.getContext('webgl2', {
+      alpha: false, antialias: false, depth: false, stencil: false,
+      preserveDrawingBuffer: !!opts.preserveDrawingBuffer, premultipliedAlpha: false,
+      powerPreference: 'high-performance'
+    });
+    if (!this.gl) throw new Error('当前浏览器不支持 WebGL2');
+    const gl = this.gl;
+    this.vao = gl.createVertexArray();
+    this.baseProg = this.makeProgram(GLSL_VERT, GLSL_BASE);
+    this.blurProg = this.makeProgram(GLSL_VERT, GLSL_BLUR);
+    this.glassProg = this.makeProgram(GLSL_VERT, GLSL_GLASS);
+    this.rectLocs = [];
+    for (let i = 0; i < 16; i++) this.rectLocs.push(gl.getUniformLocation(this.glassProg.p, 'u_rects[' + i + ']'));
+    this.blurCache = new Map();
+    this.imgTex = null;
+    this.imageW = 0; this.imageH = 0; this.imgVer = 0;
+    this.renderW = 0; this.renderH = 0;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.bindVertexArray(this.vao);
+  }
+  compile(type, src) {
+    const gl = this.gl, sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh) || 'unknown shader error';
+      gl.deleteShader(sh);
+      throw new Error('Shader compile: ' + log);
+    }
+    return sh;
+  }
+  makeProgram(vsSrc, fsSrc) {
+    const gl = this.gl;
+    const vs = this.compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = this.compile(gl.FRAGMENT_SHADER, fsSrc);
+    const p = gl.createProgram();
+    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Program link: ' + (gl.getProgramInfoLog(p) || 'unknown'));
+    const u = {};
+    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const info = gl.getActiveUniform(p, i);
+      if (!info) continue;
+      const name = info.name.replace(/\[0\]$/, '');
+      u[name] = gl.getUniformLocation(p, name);
+    }
+    return { p, u };
+  }
+  clearBlurCache() {
+    const gl = this.gl;
+    for (const v of this.blurCache.values()) {
+      try { gl.deleteTexture(v.tex); gl.deleteFramebuffer(v.fbo); } catch (e) { /* noop */ }
+    }
+    this.blurCache.clear();
+  }
+  setImage(source, w, h) {
+    const gl = this.gl;
+    const maxT = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 6144);
+    let src = source, tw = w, th = h;
+    if (w > maxT || h > maxT) {
+      const s = Math.min(maxT / w, maxT / h);
+      tw = Math.max(1, Math.floor(w * s)); th = Math.max(1, Math.floor(h * s));
+      const c = document.createElement('canvas'); c.width = tw; c.height = th;
+      c.getContext('2d').drawImage(source, 0, 0, tw, th);
+      src = c;
+    }
+    if (this.imgTex) gl.deleteTexture(this.imgTex);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.imgTex = tex; this.imageW = w; this.imageH = h; this.imgVer++;
+    this.clearBlurCache();
+  }
+  makeTarget(w, h) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fbo, w, h };
+  }
+  getBlurTexture(sigmaRender) {
+    const gl = this.gl, renderW = this.renderW, renderH = this.renderH;
+    const key = this.imgVer + '|' + renderW + 'x' + renderH + '|' + sigmaRender.toFixed(2);
+    let entry = this.blurCache.get(key);
+    if (entry) { this.blurCache.delete(key); this.blurCache.set(key, entry); return entry.tex; }
+    let down = 1;
+    while (sigmaRender / down > 5 && Math.min(renderW, renderH) / (down * 2) >= 16) down *= 2;
+    const bw = Math.max(2, Math.round(renderW / down)), bh = Math.max(2, Math.round(renderH / down));
+    const sigmaLow = sigmaRender / down;
+    const t1 = this.makeTarget(bw, bh), t2 = this.makeTarget(bw, bh);
+    gl.useProgram(this.blurProg.p);
+    gl.bindVertexArray(this.vao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.viewport(0, 0, bw, bh);
+    // pass 1: horizontal, from source texture
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t1.fbo);
+    gl.bindTexture(gl.TEXTURE_2D, this.imgTex);
+    gl.uniform1i(this.blurProg.u.u_tex, 0);
+    gl.uniform2f(this.blurProg.u.u_outSize, bw, bh);
+    gl.uniform2f(this.blurProg.u.u_dir, 1, 0);
+    gl.uniform1f(this.blurProg.u.u_sigma, sigmaLow);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // pass 2: vertical, from t1
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t2.fbo);
+    gl.bindTexture(gl.TEXTURE_2D, t1.tex);
+    gl.uniform2f(this.blurProg.u.u_dir, 0, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(t1.fbo); gl.deleteTexture(t1.tex);
+    entry = { tex: t2.tex, fbo: t2.fbo, w: bw, h: bh };
+    this.blurCache.set(key, entry);
+    while (this.blurCache.size > 6) {
+      const firstKey = this.blurCache.keys().next().value;
+      const v = this.blurCache.get(firstKey);
+      gl.deleteTexture(v.tex); gl.deleteFramebuffer(v.fbo);
+      this.blurCache.delete(firstKey);
+    }
+    return entry.tex;
+  }
+  render(state, renderW, renderH) {
+    const gl = this.gl, canvas = this.canvas;
+    if (!this.imgTex || renderW < 1 || renderH < 1) return;
+    if (canvas.width !== renderW) canvas.width = renderW;
+    if (canvas.height !== renderH) canvas.height = renderH;
+    this.renderW = renderW; this.renderH = renderH;
+    const scale = renderW / this.imageW;
+    gl.bindVertexArray(this.vao);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE);
+    gl.colorMask(true, true, true, true);
+    gl.viewport(0, 0, renderW, renderH);
+    gl.clearColor(0.04, 0.05, 0.075, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    // 1) base image
+    gl.useProgram(this.baseProg.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.imgTex);
+    gl.uniform1i(this.baseProg.u.u_image, 0);
+    gl.uniform2f(this.baseProg.u.u_outSize, renderW, renderH);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    if (state.compare) return;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const visible = state.elements.filter(e => e.visible !== false);
+    if (!visible.length) return;
+    if (state.mergeMode) {
+      const ctrl = visible.find(e => e.id === state.selectedId) || visible[0];
+      if (ctrl) this.drawGroup(visible, ctrl.params, state.mergeSmoothness, ctrl, scale, true);
+    } else {
+      for (const e of visible) {
+        if (state.selectedId === e.id) continue; // draw selected last (on top of its neighbours)
+        this.drawGroup([e], e.params, 0, e, scale, false);
+      }
+      const sel = visible.find(e => e.id === state.selectedId);
+      if (sel) this.drawGroup([sel], sel.params, 0, sel, scale, false);
+    }
+    gl.bindVertexArray(this.vao);
+  }
+  drawGroup(elements, params, smoothness, ctrl, scale, merged) {
+    const gl = this.gl, renderW = this.renderW, renderH = this.renderH;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const e of elements) {
+      x0 = Math.min(x0, e.x); y0 = Math.min(y0, e.y);
+      x1 = Math.max(x1, e.x + e.w); y1 = Math.max(y1, e.y + e.h);
+    }
+    const vw = x1 - x0, vh = y1 - y0;
+    if (vw <= 0 || vh <= 0) return;
+    const rx0 = Math.max(0, Math.floor(x0 * scale));
+    const rx1 = Math.min(renderW, Math.ceil(x1 * scale));
+    const ryTop = Math.max(0, Math.floor(y0 * scale));
+    const ryBot = Math.min(renderH, Math.ceil(y1 * scale));
+    if (rx1 <= rx0 || ryBot <= ryTop) return;
+
+    const refH = merged ? Math.max.apply(null, elements.map(e => e.h)) : elements[0].h;
+    const k = clamp(refH / REF_HEIGHT, 0.5, 6) * (params.effectScale || 1);
+    const p = params;
+    const blurSigmaImage = Math.max(0, p.bgBlur || 0) * k;
+    let tex = this.imgTex;
+    if (blurSigmaImage > 0.05) tex = this.getBlurTexture(blurSigmaImage * scale);
+
+    gl.useProgram(this.glassProg.p);
+    const u = this.glassProg.u;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(u.u_image, 0);
+    gl.uniform2f(u.u_imageSize, this.imageW, this.imageH);
+    gl.uniform2f(u.u_viewOrigin, x0, y0);
+    gl.uniform2f(u.u_viewSize, vw, vh);
+    gl.uniform2f(u.u_renderOrigin, rx0, renderH - ryBot);
+    gl.uniform1f(u.u_renderScale, scale);
+    gl.uniform1f(u.u_bgSize, p.bgSize || 1.0);
+    gl.uniform1f(u.u_smoothness, smoothness || 0);
+    const r0 = elements[0];
+    const corner = merged ? clamp(ctrl.cornerRadius || 0, 0, vh / 2) : clamp(r0.cornerRadius || 0, 0, Math.min(r0.w, r0.h) / 2);
+    gl.uniform1f(u.u_cornerRadius, corner);
+    gl.uniform1f(u.u_roundness, p.roundness || 2.0);
+    gl.uniform4f(u.u_tint, p.tint[0], p.tint[1], p.tint[2], p.tint[3]);
+    gl.uniform1f(u.u_thickness, Math.max(1, p.glassThickness || 10) * k);
+    gl.uniform1f(u.u_ior, p.refractiveIndex || 1.5);
+    gl.uniform1f(u.u_dispersion, p.dispersionStrength || 0);
+    gl.uniform1f(u.u_fresnelRange, (p.fresnelDistanceRange || 70) * k);
+    gl.uniform1f(u.u_fresnelIntensity, p.fresnelIntensity || 0);
+    gl.uniform1f(u.u_fresnelSharp, p.fresnelEdgeSharpness || 0);
+    gl.uniform1f(u.u_glareRange, (p.glareDistanceRange || 30) * k);
+    gl.uniform1f(u.u_glareConvergence, p.glareAngleConvergence || 0);
+    gl.uniform1f(u.u_glareOpposite, p.glareOppositeSideBias || 0);
+    gl.uniform1f(u.u_glareIntensity, p.glareIntensity || 0);
+    gl.uniform1f(u.u_glareSharp, p.glareEdgeSharpness || 0);
+    gl.uniform1f(u.u_glareDir, p.glareDirectionOffset || 0);
+    gl.uniform1f(u.u_normalScale, k);
+    gl.uniform1f(u.u_shadow, p.shadow ? 1.0 : 0.0);
+    const n = Math.min(elements.length, 16);
+    gl.uniform1i(u.u_rectCount, n);
+    for (let i = 0; i < n; i++) {
+      const e = elements[i];
+      gl.uniform4f(this.rectLocs[i], e.x - x0, e.y - y0, e.w, e.h);
+    }
+    gl.viewport(rx0, renderH - ryBot, rx1 - rx0, ryBot - ryTop);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, renderW, renderH);
+  }
+  dispose() {
+    try {
+      this.clearBlurCache();
+      const gl = this.gl;
+      if (this.imgTex) gl.deleteTexture(this.imgTex);
+      gl.deleteVertexArray(this.vao);
+      gl.deleteProgram(this.baseProg.p);
+      gl.deleteProgram(this.blurProg.p);
+      gl.deleteProgram(this.glassProg.p);
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+    } catch (e) { /* noop */ }
+  }
+}
+
+/* ============================================================================
+ *  应用状态与 DOM
+ * ========================================================================== */
+const stage = $('stage');
+const canvas = $('glcanvas');
+const canvasShell = $('canvasShell');
+const selBox = $('selBox');
+const selLayer = $('selLayer');
+const sizeBadge = $('sizeBadge');
+const compareTag = $('compareTag');
+const toastEl = $('toast');
+
+const state = {
+  img: null,            // { source, w, h, name }
+  elements: [],
+  selectedId: null,
+  mergeMode: false,
+  mergeSmoothness: 0.2,
+  newPreset: 'regular',
+  compare: false,
+  seq: 1
+};
+let history = { past: [], future: [] };
+let renderer = null;
+let rendererError = null;
+let rafPending = false;
+let paramSnap = null;
+let nudgeTime = 0;
+let drag = null;
+let toastTimer = null;
+
+function showToast(msg, ms = 2400) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (ms > 0) toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+/* ============================================================================
+ *  示例图片（Canvas 2D 程序化生成，无需外部素材）
+ * ========================================================================== */
+function rngFactory(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function addGrain(x, W, H, amount, seed) {
+  const rnd = rngFactory(seed);
+  const id = x.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * 2 * amount;
+    d[i] = clamp(d[i] + n, 0, 255);
+    d[i + 1] = clamp(d[i + 1] + n, 0, 255);
+    d[i + 2] = clamp(d[i + 2] + n, 0, 255);
+  }
+  x.putImageData(id, 0, 0);
+}
+function rrPath(x, px, py, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  x.beginPath();
+  x.moveTo(px + r, py);
+  x.arcTo(px + w, py, px + w, py + h, r);
+  x.arcTo(px + w, py + h, px, py + h, r);
+  x.arcTo(px, py + h, px, py, r);
+  x.arcTo(px, py, px + w, py, r);
+  x.closePath();
+}
+function softBlob(x, cx, cy, r, color, a0) {
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, color); g.addColorStop(0.55, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.save();
+  x.globalAlpha = a0;
+  x.fillStyle = g;
+  x.beginPath(); x.arc(cx, cy, r, 0, PI * 2); x.fill();
+  x.restore();
+}
+
+function drawAurora(x, W, H, detail) {
+  const S = Math.min(W, H);
+  let g = x.createLinearGradient(0, 0, W * 0.35, H);
+  g.addColorStop(0, '#05102b'); g.addColorStop(0.5, '#0a2050'); g.addColorStop(1, '#050b20');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save();
+  x.globalCompositeOperation = 'lighter';
+  const blobs = [
+    [0.16, 0.22, 0.52, '#12c8c0', 0.82], [0.62, 0.10, 0.50, '#2f6bff', 0.72], [0.90, 0.42, 0.42, '#ff4f9d', 0.66],
+    [0.78, 0.88, 0.42, '#ffb347', 0.55], [0.30, 0.88, 0.50, '#1fe08f', 0.55], [0.46, 0.52, 0.42, '#8a5cff', 0.50],
+    [0.04, 0.64, 0.36, '#2f9bff', 0.5]
+  ];
+  for (const b of blobs) softBlob(x, b[0] * W, b[1] * H, b[2] * S * 1.12, b[3], b[4]);
+  for (let i = 0; i < 3; i++) {
+    x.save();
+    x.translate(W * 0.5, H * 0.44);
+    x.rotate(-0.55 + i * 0.44);
+    x.scale(1, 0.17);
+    const col = ['#5fffe0', '#7f7bff', '#ff7ac8'][i];
+    const rg = x.createRadialGradient(0, 0, 0, 0, 0, W * 0.56);
+    rg.addColorStop(0, col); rg.addColorStop(0.55, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.globalAlpha = 0.32;
+    x.fillStyle = rg;
+    x.beginPath(); x.arc(0, 0, W * 0.56, 0, PI * 2); x.fill();
+    x.restore();
+  }
+  x.restore();
+  const vg = x.createRadialGradient(W / 2, H / 2, S * 0.32, W / 2, H / 2, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.42)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  if (detail) {
+    const rnd = rngFactory(7);
+    x.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i < 150; i++) {
+      const px = rnd() * W, py = rnd() * H * 0.7, r = (rnd() * 1.4 + 0.4) * (W / 1600);
+      x.globalAlpha = rnd() * 0.6 + 0.1;
+      x.beginPath(); x.arc(px, py, r, 0, PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
+    addGrain(x, W, H, 5, 3);
+  }
+}
+
+function drawDesktop(x, W, H, detail) {
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#07203f'); g.addColorStop(0.45, '#0a3b6e'); g.addColorStop(0.8, '#2a1160'); g.addColorStop(1, '#0d0726');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const S = Math.min(W, H);
+  const blobs = [
+    [0.14, 0.18, 0.50, '#19c6b6', 0.8], [0.5, 0.02, 0.44, '#3f6bff', 0.75], [0.9, 0.3, 0.4, '#ff5fa2', 0.7],
+    [0.08, 0.82, 0.46, '#1e8cff', 0.75], [0.56, 0.94, 0.46, '#17d68a', 0.65], [0.98, 0.86, 0.42, '#ffb347', 0.62]
+  ];
+  x.save();
+  x.globalCompositeOperation = 'lighter';
+  for (const b of blobs) softBlob(x, b[0] * W, b[1] * H, b[2] * S * 1.08, b[3], b[4] * 0.72);
+  x.restore();
+
+  const icon = W * 0.098, gap = W * 0.036, cols = 5, rows = 4;
+  const totalW = cols * icon + (cols - 1) * gap;
+  const totalH = rows * icon + (rows - 1) * gap + icon * 0.2;
+  const gx = (W - totalW) / 2, gy = (H - totalH) / 2 + H * 0.02;
+  const palettes = [
+    ['#22c55e', '#0ea5e9'], ['#f97316', '#ef4444'], ['#3b82f6', '#6366f1'], ['#e11d48', '#f43f5e'], ['#a855f7', '#6366f1'],
+    ['#eab308', '#f97316'], ['#06b6d4', '#3b82f6'], ['#ec4899', '#f43f5e'], ['#10b981', '#84cc16'], ['#f59e0b', '#eab308']
+  ];
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = 'rgba(255,255,255,0.92)';
+  x.font = '700 ' + Math.round(icon * 0.165) + 'px Manrope, "Noto Sans SC", system-ui, sans-serif';
+  x.fillText('9:41', gx, gy - icon * 0.16);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c;
+      const px = gx + c * (icon + gap), py = gy + r * (icon + gap);
+      const pal = palettes[(idx * 3 + 1) % palettes.length];
+      x.save();
+      x.shadowColor = 'rgba(0,0,0,0.42)'; x.shadowBlur = icon * 0.14; x.shadowOffsetY = icon * 0.075;
+      const lg = x.createLinearGradient(px, py, px + icon, py + icon);
+      lg.addColorStop(0, pal[0]); lg.addColorStop(1, pal[1]);
+      x.fillStyle = lg;
+      rrPath(x, px, py, icon, icon, icon * 0.245); x.fill();
+      x.restore();
+      const gl = x.createLinearGradient(px, py, px, py + icon * 0.7);
+      gl.addColorStop(0, 'rgba(255,255,255,0.3)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gl; rrPath(x, px, py, icon, icon, icon * 0.245); x.fill();
+      const cx = px + icon / 2, cy = py + icon / 2, R = icon * 0.215;
+      x.fillStyle = 'rgba(255,255,255,0.94)';
+      x.strokeStyle = 'rgba(255,255,255,0.94)';
+      const glyph = idx % 6;
+      if (glyph === 0) { x.beginPath(); x.arc(cx, cy, R, 0, PI * 2); x.fill(); }
+      else if (glyph === 1) { x.beginPath(); x.moveTo(cx - R * 0.95, cy + R * 0.78); x.lineTo(cx, cy - R * 1.02); x.lineTo(cx + R * 0.95, cy + R * 0.78); x.closePath(); x.fill(); }
+      else if (glyph === 2) { rrPath(x, cx - R * 0.82, cy - R * 0.82, R * 1.64, R * 1.64, R * 0.42); x.fill(); }
+      else if (glyph === 3) { x.lineWidth = R * 0.44; x.beginPath(); x.arc(cx, cy, R * 0.74, 0, PI * 2); x.stroke(); }
+      else if (glyph === 4) { rrPath(x, cx - R * 0.95, cy - R * 0.26, R * 1.9, R * 0.52, R * 0.2); x.fill(); rrPath(x, cx - R * 0.26, cy - R * 0.95, R * 0.52, R * 1.9, R * 0.2); x.fill(); }
+      else { x.save(); x.translate(cx, cy); x.rotate(PI / 4); rrPath(x, -R * 0.72, -R * 0.72, R * 1.44, R * 1.44, R * 0.24); x.fill(); x.restore(); }
+      x.fillStyle = 'rgba(255,255,255,0.34)';
+      rrPath(x, cx - icon * 0.23, py + icon + icon * 0.115, icon * 0.46, icon * 0.062, icon * 0.03); x.fill();
+    }
+  }
+  if (detail) addGrain(x, W, H, 5, 9);
+}
+
+function drawGeometry(x, W, H, detail) {
+  x.fillStyle = '#f1e8d6'; x.fillRect(0, 0, W, H);
+  // 右上深蓝大圆
+  x.fillStyle = '#12275c';
+  x.beginPath(); x.arc(W * 0.79, H * 0.26, H * 0.30, 0, PI * 2); x.fill();
+  // 右侧细环
+  x.strokeStyle = '#e8452c'; x.lineWidth = H * 0.016;
+  x.beginPath(); x.arc(W * 0.79, H * 0.26, H * 0.37, -0.5, 1.9); x.stroke();
+  // 左侧竖条
+  x.fillStyle = '#0f8f86'; x.fillRect(W * 0.325, 0, W * 0.045, H * 0.56);
+  // 左下红色半圆
+  x.fillStyle = '#e8452c';
+  x.beginPath(); x.arc(W * 0.12, H * 1.0, H * 0.2, PI, PI * 2); x.fill();
+  // 中下黄色圆
+  x.fillStyle = '#f3b31c';
+  x.beginPath(); x.arc(W * 0.64, H * 0.885, H * 0.145, 0, PI * 2); x.fill();
+  // 右下斜纹块
+  x.save();
+  x.beginPath(); x.rect(W * 0.735, H * 0.64, W * 0.215, H * 0.26); x.clip();
+  x.fillStyle = '#12275c'; x.fillRect(W * 0.735, H * 0.64, W * 0.215, H * 0.26);
+  x.fillStyle = '#f1e8d6';
+  x.translate(W * 0.735 + W * 0.1075, H * 0.64 + H * 0.13);
+  x.rotate(-0.5);
+  for (let i = -8; i <= 8; i += 2) x.fillRect(i * H * 0.022, -H * 0.3, H * 0.022, H * 0.6);
+  x.restore();
+  // 左上棋盘格
+  const cs = H * 0.042;
+  x.fillStyle = '#12275c';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) if ((r + c) % 2 === 0) x.fillRect(W * 0.06 + c * cs, H * 0.085 + r * cs, cs, cs);
+  // 标题字
+  x.fillStyle = '#12275c';
+  x.textBaseline = 'alphabetic';
+  x.font = '900 ' + Math.round(H * 0.208) + 'px Manrope, "Noto Sans SC", system-ui, sans-serif';
+  x.fillText('LIQUID', W * 0.052, H * 0.46);
+  x.fillText('GLASS', W * 0.052, H * 0.635);
+  x.fillStyle = '#e8452c';
+  x.font = '700 ' + Math.round(H * 0.027) + 'px Manrope, system-ui, sans-serif';
+  x.fillText('iOS 26 MATERIAL  /  WEBGL2 PORT  /  2026', W * 0.055, H * 0.775);
+  if (detail) addGrain(x, W, H, 4, 21);
+}
+
+function drawDusk(x, W, H, detail) {
+  const hz = H * 0.62;
+  const sky = x.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#130e38'); sky.addColorStop(0.34, '#3b1d6e'); sky.addColorStop(0.62, '#b23a72');
+  sky.addColorStop(0.84, '#ff6b4a'); sky.addColorStop(1, '#ffc66b');
+  x.fillStyle = sky; x.fillRect(0, 0, W, hz);
+  if (detail) {
+    const rnd = rngFactory(5);
+    x.fillStyle = '#ffffff';
+    for (let i = 0; i < 90; i++) {
+      x.globalAlpha = rnd() * 0.55 + 0.08;
+      x.beginPath(); x.arc(rnd() * W, rnd() * H * 0.4, (rnd() * 1.3 + 0.4) * (W / 1600), 0, PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  const sx = W * 0.66, sy = hz - H * 0.105, sr = H * 0.085;
+  const glow = x.createRadialGradient(sx, sy, 0, sx, sy, sr * 5);
+  glow.addColorStop(0, 'rgba(255,240,200,0.95)'); glow.addColorStop(0.25, 'rgba(255,180,120,0.55)'); glow.addColorStop(1, 'rgba(255,120,90,0)');
+  x.fillStyle = glow; x.beginPath(); x.arc(sx, sy, sr * 5, 0, PI * 2); x.fill();
+  x.fillStyle = '#fff3d6'; x.beginPath(); x.arc(sx, sy, sr, 0, PI * 2); x.fill();
+  for (let i = 0; i < 4; i++) {
+    x.fillStyle = 'rgba(255,107,74,' + (0.82 - i * 0.12) + ')';
+    x.fillRect(sx - sr, sy + sr * 0.16 + i * sr * 0.24, sr * 2, sr * (0.055 + i * 0.035));
+  }
+  // 云带
+  x.save(); x.fillStyle = '#ff9bb0';
+  const clouds = [[0.2, 0.46, 0.2, 0.018, 0.34], [0.44, 0.36, 0.16, 0.015, 0.28], [0.82, 0.5, 0.19, 0.016, 0.3], [0.12, 0.54, 0.14, 0.012, 0.3], [0.56, 0.56, 0.22, 0.013, 0.26]];
+  for (const c of clouds) { x.globalAlpha = c[4]; x.beginPath(); x.ellipse(W * c[0], H * c[1], W * c[2], H * c[3], 0, 0, PI * 2); x.fill(); }
+  x.restore();
+  // 水面
+  const wg = x.createLinearGradient(0, hz, 0, H);
+  wg.addColorStop(0, '#57206b'); wg.addColorStop(0.3, '#2a1146'); wg.addColorStop(1, '#0c0620');
+  x.fillStyle = wg; x.fillRect(0, hz, W, H - hz);
+  // 山脊
+  function ridge(baseY, amp, col, seed) {
+    const rnd = rngFactory(seed);
+    x.fillStyle = col; x.beginPath();
+    x.moveTo(0, hz + 1); x.lineTo(0, baseY);
+    const steps = 16;
+    for (let i = 1; i <= steps; i++) {
+      const px = (W * i) / steps;
+      const ny = baseY - (0.25 + rnd() * 0.75) * amp - Math.sin(i * 1.7 + seed) * amp * 0.28;
+      x.lineTo(px, Math.min(hz, ny));
+    }
+    x.lineTo(W, hz + 1); x.closePath(); x.fill();
+  }
+  ridge(hz - H * 0.005, H * 0.115, '#6b2b72', 11);
+  ridge(hz - H * 0.002, H * 0.085, '#43205e', 23);
+  ridge(hz, H * 0.055, '#22113c', 37);
+  // 倒影光斑
+  const rnd = rngFactory(31);
+  for (let i = 0; i < 34; i++) {
+    const t = i / 34;
+    const y = hz + 4 + t * (H - hz - 8);
+    const w = sr * 2.1 * (1 - t * 0.72) * (0.35 + rnd() * 0.65);
+    const dx = (rnd() - 0.5) * sr * 0.9 * (1 - t);
+    x.globalAlpha = 0.78 * (1 - t * 0.82);
+    x.fillStyle = i % 3 === 0 ? '#ffd9a0' : '#ff8a6a';
+    rrPath(x, sx + dx - w / 2, y, w, Math.max(1.5, H * 0.0045 * (1 - t * 0.4)), 99); x.fill();
+  }
+  x.globalAlpha = 1;
+  // 飞鸟
+  x.strokeStyle = 'rgba(24,10,40,0.85)'; x.lineWidth = Math.max(1.2, H * 0.003); x.lineCap = 'round';
+  const birds = [[0.2, 0.24, 0.016], [0.24, 0.2, 0.012], [0.3, 0.27, 0.010], [0.17, 0.3, 0.009]];
+  for (const b of birds) {
+    const bx = W * b[0], by = H * b[1], bs = H * b[2];
+    x.beginPath(); x.moveTo(bx - bs, by - bs * 0.4); x.quadraticCurveTo(bx - bs * 0.3, by - bs * 0.6, bx, by); x.quadraticCurveTo(bx + bs * 0.3, by - bs * 0.6, bx + bs, by - bs * 0.4); x.stroke();
+  }
+  if (detail) addGrain(x, W, H, 4, 13);
+}
+
+const SAMPLES = [
+  { id: 'aurora', name: '极光', draw: drawAurora },
+  { id: 'desktop', name: '应用桌面', draw: drawDesktop },
+  { id: 'geometry', name: '几何海报', draw: drawGeometry },
+  { id: 'dusk', name: '晚霞山峦', draw: drawDusk }
+];
+const SAMPLE_W = 1600, SAMPLE_H = 1000;
+
+/* ============================================================================
+ *  元素辅助函数
+ * ========================================================================== */
+function effRadius(el) {
+  if (el.shape === 'circle' || el.shape === 'capsule') return Math.min(el.w, el.h) / 2;
+  return clamp(el.cornerRadius || 0, 0, Math.min(el.w, el.h) / 2);
+}
+function syncRadius(el) {
+  if (el.shape === 'circle' || el.shape === 'capsule') el.cornerRadius = Math.min(el.w, el.h) / 2;
+  else el.cornerRadius = clamp(el.cornerRadius || 0, 0, Math.min(el.w, el.h) / 2);
+}
+function getEl(id) { return state.elements.find(e => e.id === id) || null; }
+function getSelected() { return state.selectedId ? getEl(state.selectedId) : null; }
+function shapeLabel(s) { return s === 'capsule' ? '胶囊' : s === 'circle' ? '圆形' : '圆角矩形'; }
+function subLabel(el) {
+  const p = PRESETS[el.preset];
+  const pn = (el.dirty || !p) ? '自定义' : p.name;
+  return shapeLabel(el.shape) + ' · ' + pn;
+}
+function makeElement(shape, presetKey, geom) {
+  const W = state.img.w, H = state.img.h;
+  const base = Math.min(W, H);
+  const P = PRESETS[presetKey] || PRESETS.regular;
+  let w, h;
+  if (geom && geom.w !== undefined) { w = geom.w; h = geom.h; }
+  else if (shape === 'circle') { w = h = Math.round(clamp(base * 0.18, 48, 220)); }
+  else if (shape === 'capsule') { h = Math.round(clamp(base * 0.115, 36, 160)); w = Math.round(h * 3.6); }
+  else { w = Math.round(clamp(base * 0.34, 120, 520)); h = Math.round(clamp(base * 0.18, 96, 320)); }
+  w = Math.round(clamp(w, 24, Math.max(24, W * 0.9)));
+  h = Math.round(clamp(h, 24, Math.max(24, H * 0.9)));
+  if (shape === 'circle') { const s = Math.min(w, h); w = s; h = s; }
+  const n = state.elements.length;
+  let x, y;
+  if (geom && geom.x !== undefined) { x = geom.x; y = geom.y; }
+  else {
+    const off = ((n % 5) - 2) * Math.round(base * 0.04);
+    x = Math.round((W - w) / 2 + off);
+    y = Math.round((H - h) / 2 + ((n % 3) - 1) * Math.round(base * 0.07));
+  }
+  x = Math.round(clamp(x, 0, Math.max(0, W - w)));
+  y = Math.round(clamp(y, 0, Math.max(0, H - h)));
+  const el = {
+    id: uid(), name: '玻璃 ' + (state.seq++), shape,
+    x, y, w, h,
+    cornerRadius: shape === 'rect' ? Math.round(Math.min(w, h) * 0.24) : Math.min(w, h) / 2,
+    preset: P ? presetKey : 'regular',
+    dirty: false,
+    visible: true,
+    params: clone(P.params)
+  };
+  syncRadius(el);
+  return el;
+}
+
+/* ============================================================================
+ *  历史记录
+ * ========================================================================== */
+function snapshotState() {
+  return JSON.stringify({
+    elements: state.elements,
+    selectedId: state.selectedId,
+    mergeMode: state.mergeMode,
+    mergeSmoothness: state.mergeSmoothness
+  });
+}
+function restoreSnapshot(str) {
+  try {
+    const o = JSON.parse(str);
+    state.elements = o.elements || [];
+    state.selectedId = o.selectedId || null;
+    state.mergeMode = !!o.mergeMode;
+    state.mergeSmoothness = o.mergeSmoothness || 0.2;
+    if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
+    syncAll();
+    requestRender();
+  } catch (e) { /* noop */ }
+}
+function pushHistory(snap) {
+  if (!snap) return;
+  history.past.push(snap);
+  if (history.past.length > 60) history.past.shift();
+  history.future.length = 0;
+  updateUndoButtons();
+}
+function undo() {
+  if (!history.past.length) return;
+  if (paramSnap) { pushHistory(paramSnap); paramSnap = null; }
+  history.future.push(snapshotState());
+  restoreSnapshot(history.past.pop());
+  updateUndoButtons();
+  showToast('已撤销', 1200);
+}
+function redo() {
+  if (!history.future.length) return;
+  paramSnap = null;
+  history.past.push(snapshotState());
+  restoreSnapshot(history.future.pop());
+  updateUndoButtons();
+  showToast('已重做', 1200);
+}
+function updateUndoButtons() {
+  $('btnUndo').disabled = history.past.length === 0;
+  $('btnRedo').disabled = history.future.length === 0;
+}
+
+/* ============================================================================
+ *  渲染调度与布局
+ * ========================================================================== */
+function requestRender() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; drawNow(); });
+}
+function drawNow() {
+  if (!renderer || !state.img) return;
+  try {
+    renderer.render(state, canvas.width, canvas.height);
+  } catch (err) {
+    console.error(err);
+    showToast('渲染出错：' + (err && err.message ? err.message : err));
+  }
+}
+function layoutStage() {
+  if (!state.img || !renderer) return;
+  const pad = 14;
+  const availW = Math.max(60, stage.clientWidth - pad * 2);
+  const availH = Math.max(60, stage.clientHeight - pad * 2);
+  const ar = state.img.w / state.img.h;
+  let cssW = availW, cssH = cssW / ar;
+  if (cssH > availH) { cssH = availH; cssW = cssH * ar; }
+  cssW = Math.max(40, Math.floor(cssW));
+  cssH = Math.max(40, Math.floor(cssH));
+  canvasShell.style.width = cssW + 'px';
+  canvasShell.style.height = cssH + 'px';
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const backW = clamp(Math.round(cssW * dpr), 1, 2048);
+  const backH = Math.max(1, Math.round(backW * state.img.h / state.img.w));
+  if (canvas.width !== backW || canvas.height !== backH) {
+    canvas.width = backW;
+    canvas.height = backH;
+    renderer.clearBlurCache();
+  }
+  updateSelectionUI(false);
+  drawNow();
+}
+let layoutRaf = 0;
+function scheduleLayout() {
+  if (layoutRaf) return;
+  layoutRaf = requestAnimationFrame(() => { layoutRaf = 0; layoutStage(); });
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { if (state.img) scheduleLayout(); }).observe(stage);
+}
+window.addEventListener('resize', () => { if (state.img) scheduleLayout(); });
+
+/* ============================================================================
+ *  选择框 / 拖拽 / 缩放
+ * ========================================================================== */
+function updateSelectionUI(live) {
+  const el = getSelected();
+  if (!el || el.visible === false || !state.img || canvasShell.hidden) {
+    selBox.hidden = true; sizeBadge.hidden = true; return;
+  }
+  const cssW = canvasShell.clientWidth, cssH = canvasShell.clientHeight;
+  if (!cssW || !cssH) { selBox.hidden = true; return; }
+  const s = cssW / state.img.w;
+  selBox.hidden = false;
+  selBox.style.left = (el.x * s) + 'px';
+  selBox.style.top = (el.y * s) + 'px';
+  selBox.style.width = (el.w * s) + 'px';
+  selBox.style.height = (el.h * s) + 'px';
+  selBox.style.borderRadius = (effRadius(el) * s) + 'px';
+  selBox.classList.toggle('merged', state.mergeMode);
+  if (live) {
+    sizeBadge.hidden = false;
+    sizeBadge.textContent = Math.round(el.w) + ' × ' + Math.round(el.h);
+    const bx = el.x * s + (el.w * s) / 2;
+    let by = el.y * s - 12;
+    if (by < 28) by = el.y * s + 34;
+    sizeBadge.style.left = bx + 'px';
+    sizeBadge.style.top = by + 'px';
+  } else {
+    sizeBadge.hidden = true;
+  }
+}
+function pointInElement(px, py, el) {
+  if (px < el.x || px > el.x + el.w || py < el.y || py > el.y + el.h) return false;
+  if (el.shape === 'circle') {
+    // 圆形按内切圆判断
+    const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
+    const dx = px - cx, dy = py - cy, rx = el.w / 2, ry = el.h / 2;
+    return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0;
+  }
+  const r = effRadius(el);
+  if (r <= 0) return true;
+  const dx = Math.min(px - el.x, el.x + el.w - px);
+  const dy = Math.min(py - el.y, el.y + el.h - py);
+  if (dx < r && dy < r) {
+    if (el.params && el.params.roundness > 2.2) return true; // 超椭圆更接近方形，命中放宽
+    const qx = r - dx, qy = r - dy;
+    return qx * qx + qy * qy <= r * r;
+  }
+  return true;
+}
+function hitTest(px, py) {
+  for (let i = state.elements.length - 1; i >= 0; i--) {
+    const el = state.elements[i];
+    if (el.visible === false) continue;
+    if (pointInElement(px, py, el)) return el;
+  }
+  return null;
+}
+function toImgPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) / Math.max(1, r.width) * state.img.w,
+    y: (e.clientY - r.top) / Math.max(1, r.height) * state.img.h
+  };
+}
+function updateCanvasCursor(e) {
+  if (drag || !state.img) return;
+  const pt = toImgPoint(e);
+  const hit = hitTest(pt.x, pt.y);
+  canvas.classList.toggle('can-grab', !!hit);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!state.img || !renderer) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const pt = toImgPoint(e);
+  const hit = hitTest(pt.x, pt.y);
+  if (!hit) {
+    if (state.selectedId) selectElement(null);
+    return;
+  }
+  selectElement(hit.id);
+  drag = {
+    mode: 'move', id: hit.id, startImg: pt,
+    orig: { x: hit.x, y: hit.y, w: hit.w, h: hit.h },
+    snap: snapshotState(), moved: false, pointerId: e.pointerId
+  };
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+  canvas.classList.remove('can-grab');
+  canvas.classList.add('grabbing');
+  e.preventDefault();
+});
+selLayer.addEventListener('pointerdown', (e) => {
+  const hEl = e.target.closest ? e.target.closest('[data-handle]') : null;
+  if (!hEl || !state.img) return;
+  const el = getSelected();
+  if (!el) return;
+  e.stopPropagation(); e.preventDefault();
+  drag = {
+    mode: 'resize', handle: hEl.dataset.handle, id: el.id,
+    startImg: toImgPoint(e),
+    orig: { x: el.x, y: el.y, w: el.w, h: el.h },
+    snap: snapshotState(), moved: false, pointerId: e.pointerId
+  };
+  try { hEl.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) {
+    if (e.target === canvas) updateCanvasCursor(e);
+    return;
+  }
+  if (e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+  const el = getEl(drag.id);
+  if (!el || !state.img) return;
+  const pt = toImgPoint(e);
+  const dx = pt.x - drag.startImg.x, dy = pt.y - drag.startImg.y;
+  if (!drag.moved) {
+    const rect = canvas.getBoundingClientRect();
+    const cssDist = Math.hypot(dx, dy) * (rect.width / state.img.w);
+    if (cssDist < 2) return;
+    drag.moved = true;
+  }
+  if (drag.mode === 'move') {
+    el.x = Math.round(clamp(drag.orig.x + dx, 0, state.img.w - el.w));
+    el.y = Math.round(clamp(drag.orig.y + dy, 0, state.img.h - el.h));
+  } else {
+    applyResize(el, drag, dx, dy);
+  }
+  updateSelectionUI(true);
+  requestRender();
+});
+function endDrag(e) {
+  if (!drag) return;
+  if (e && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
+  const d = drag;
+  drag = null;
+  canvas.classList.remove('grabbing');
+  try { canvas.releasePointerCapture(d.pointerId); } catch (err) { /* noop */ }
+  if (d.moved) {
+    pushHistory(d.snap);
+    syncAll();
+    requestRender();
+  } else {
+    updateSelectionUI(false);
+  }
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+function applyResize(el, d, dx, dy) {
+  const o = d.orig, h = d.handle, W = state.img.w, H = state.img.h;
+  const MIN = Math.max(16, Math.min(28, Math.round(Math.min(W, H) * 0.03)));
+  if (el.shape === 'circle') {
+    let s;
+    if (h === 'se') s = o.w + Math.max(dx, dy);
+    else if (h === 'nw') s = o.w - Math.max(dx, dy);
+    else if (h === 'ne') s = o.w + Math.max(dx, -dy);
+    else s = o.w + Math.max(-dx, dy);
+    let maxS;
+    if (h === 'se') maxS = Math.min(W - o.x, H - o.y);
+    else if (h === 'nw') maxS = Math.min(o.x + o.w, o.y + o.h);
+    else if (h === 'ne') maxS = Math.min(W - o.x, o.y + o.h);
+    else maxS = Math.min(o.x + o.w, H - o.y);
+    s = Math.round(clamp(s, Math.min(MIN, maxS), Math.max(MIN, maxS)));
+    let nx = o.x, ny = o.y;
+    if (h === 'nw' || h === 'sw') nx = o.x + o.w - s;
+    if (h === 'nw' || h === 'ne') ny = o.y + o.h - s;
+    el.x = Math.round(nx); el.y = Math.round(ny); el.w = s; el.h = s;
+    el.cornerRadius = s / 2;
+    return;
+  }
+  let nx = o.x, ny = o.y, nw = o.w, nh = o.h;
+  if (h.indexOf('e') >= 0) nw = o.w + dx;
+  if (h.indexOf('w') >= 0) nw = o.w - dx;
+  if (h.indexOf('s') >= 0) nh = o.h + dy;
+  if (h.indexOf('n') >= 0) nh = o.h - dy;
+  nw = clamp(nw, MIN, W); nh = clamp(nh, MIN, H);
+  if (h.indexOf('w') >= 0) {
+    nx = o.x + o.w - nw;
+    if (nx < 0) { nw += nx; nx = 0; }
+  } else if (nx + nw > W) {
+    nw = W - nx;
+  }
+  if (h.indexOf('n') >= 0) {
+    ny = o.y + o.h - nh;
+    if (ny < 0) { nh += ny; ny = 0; }
+  } else if (ny + nh > H) {
+    nh = H - ny;
+  }
+  el.x = Math.round(nx); el.y = Math.round(ny);
+  el.w = Math.max(8, Math.round(nw)); el.h = Math.max(8, Math.round(nh));
+  syncRadius(el);
+}
+
+/* ============================================================================
+ *  面板 UI：预设、图层、参数
+ * ========================================================================== */
+const SLIDERS = {
+  cornerRadius: { label: '圆角半径', min: 0, max: 400, step: 1, fmt: 0 },
+  roundness: { label: '超椭圆圆度', min: 1, max: 4, step: 0.05, fmt: 2 },
+  effectScale: { label: '效果缩放', min: 0.25, max: 2.5, step: 0.05, fmt: 2 },
+  glassThickness: { label: '厚度', min: 1, max: 30, step: 0.5, fmt: 1 },
+  refractiveIndex: { label: '折射率', min: 1.02, max: 1.9, step: 0.01, fmt: 2 },
+  dispersionStrength: { label: '色散', min: 0, max: 20, step: 0.5, fmt: 1 },
+  fresnelIntensity: { label: '强度', min: 0, max: 1, step: 0.01, fmt: 2 },
+  fresnelDistanceRange: { label: '范围', min: 10, max: 200, step: 1, fmt: 0 },
+  fresnelEdgeSharpness: { label: '边缘锐度', min: -0.4, max: 1, step: 0.01, fmt: 2 },
+  glareIntensity: { label: '强度', min: 0, max: 1, step: 0.01, fmt: 2 },
+  glareDistanceRange: { label: '范围', min: 10, max: 120, step: 1, fmt: 0 },
+  glareEdgeSharpness: { label: '边缘锐度', min: -0.5, max: 0.5, step: 0.01, fmt: 2 },
+  glareAngleConvergence: { label: '角度聚焦', min: 0, max: 1, step: 0.01, fmt: 2 },
+  glareOppositeSideBias: { label: '背面偏置', min: 0, max: 3, step: 0.05, fmt: 2 },
+  glareDirDeg: { label: '方向偏移', min: -180, max: 180, step: 1, fmt: 0, suffix: '°' },
+  tintAlpha: { label: '着色透明度', min: 0, max: 1, step: 0.01, fmt: 2 },
+  bgBlur: { label: '背景模糊', min: 0, max: 16, step: 0.25, fmt: 2, tip: '背景高斯模糊强度（原库通过低分辨率背景纹理 + 高斯模糊实现）' },
+  bgSize: { label: '取景缩放', min: 0.85, max: 1.4, step: 0.01, fmt: 2, tip: '对应 backgroundTextureSizeCoefficient：>1 显示更大范围（镜头微广角），<1 放大背景' }
+};
+const SLIDER_GROUPS = [
+  {
+    id: 'glass', title: '玻璃折射', open: true, items: [
+      { key: 'effectScale', tip: '整体缩放厚度、菲涅尔、高光、模糊与折射位移的长度尺度' },
+      { key: 'glassThickness' }, { key: 'refractiveIndex' }, { key: 'dispersionStrength' }
+    ]
+  },
+  {
+    id: 'fresnel', title: '菲涅尔反射', open: false, items: [
+      { key: 'fresnelIntensity' }, { key: 'fresnelDistanceRange' }, { key: 'fresnelEdgeSharpness' }
+    ]
+  },
+  {
+    id: 'glare', title: '高光 Glare', open: false, items: [
+      { key: 'glareIntensity' }, { key: 'glareDistanceRange' }, { key: 'glareEdgeSharpness' },
+      { key: 'glareAngleConvergence' }, { key: 'glareOppositeSideBias' }, { key: 'glareDirDeg' }
+    ]
+  }
+];
+
+function buildPresetGrid() {
+  const grid = $('presetGrid');
+  grid.innerHTML = PRESET_ORDER.map((key) => {
+    const p = PRESETS[key];
+    const chipStyle = '--chip-bg:' + p.chip.bg + ';--chip-tint:' + p.chip.tint + ';--chip-blur:' + p.chip.blur + 'px';
+    return '<button class="preset-card" type="button" data-preset="' + key + '" title="' + p.desc + '">' +
+      '<span class="preset-chip" style="' + chipStyle + '"><i></i></span>' +
+      '<span class="preset-meta">' +
+        '<span class="preset-name-row"><span class="preset-name">' + p.name + '<em>' + p.en + '</em></span>' +
+        '<span class="preset-tag' + (p.ext ? ' ext' : '') + '">' + p.tag + '</span></span>' +
+        '<span class="preset-desc">' + p.desc + '</span>' +
+      '</span></button>';
+  }).join('');
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest ? e.target.closest('.preset-card') : null;
+    if (!card) return;
+    applyPreset(card.dataset.preset);
+  });
+}
+
+function buildParamsPanel() {
+  const body = $('paramsBody');
+  let html = '';
+  html += '<div class="pgroup open" data-g="shape">' +
+    '<button class="pg-head" type="button"><span>形状与尺寸</span>' + I.chev + '</button>' +
+    '<div class="pg-body">' +
+      '<div class="shape-seg" id="shapeSeg">' +
+        '<button type="button" data-shape="rect">' + I.rect + '<span>圆角矩形</span></button>' +
+        '<button type="button" data-shape="capsule">' + I.capsule + '<span>胶囊</span></button>' +
+        '<button type="button" data-shape="circle">' + I.circle + '<span>圆形</span></button>' +
+      '</div>' +
+      '<div class="size-row">' +
+        '<label><span>宽</span><span class="num-wrap"><input id="inpW" type="number" inputmode="numeric" step="1" min="16" aria-label="宽度"><i>px</i></span></label>' +
+        '<label><span>高</span><span class="num-wrap"><input id="inpH" type="number" inputmode="numeric" step="1" min="16" aria-label="高度"><i>px</i></span></label>' +
+      '</div>' +
+      sliderRow('cornerRadius') +
+      sliderRow('roundness', '1 菱形 · 2 圆形 · 4 超椭圆 squircle（对应 cornerRoundnessExponent）') +
+    '</div>' +
+  '</div>';
+  for (const g of SLIDER_GROUPS) {
+    html += '<div class="pgroup' + (g.open ? ' open' : '') + '" data-g="' + g.id + '">' +
+      '<button class="pg-head" type="button"><span>' + g.title + '</span>' + I.chev + '</button>' +
+      '<div class="pg-body">' + g.items.map(it => sliderRow(it.key, it.tip)).join('') + '</div>' +
+    '</div>';
+  }
+  html += '<div class="pgroup" data-g="tint">' +
+    '<button class="pg-head" type="button"><span>着色与背景</span>' + I.chev + '</button>' +
+    '<div class="pg-body">' +
+      '<div class="tint-row">' +
+        '<span class="prow-label">着色颜色</span>' +
+        '<span class="tint-ctl">' +
+          '<input type="color" id="inpTintColor" value="#e6f2ff" aria-label="着色颜色">' +
+          '<span class="alpha-wrap">' +
+            '<input type="range" id="rngTintAlpha" data-key="tintAlpha" min="0" max="1" step="0.01" value="0.8" aria-label="着色透明度">' +
+            '<output class="prow-val" id="out-tintAlpha">0.80</output>' +
+          '</span>' +
+        '</span>' +
+      '</div>' +
+      sliderRow('bgBlur', SLIDERS.bgBlur.tip) +
+      sliderRow('bgSize', SLIDERS.bgSize.tip) +
+      '<div class="toggle-row"><span class="prow-label">柔和投影</span>' +
+        '<label class="mini-switch"><input type="checkbox" id="chkShadow"><span class="track"></span></label>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+  body.innerHTML = html;
+
+  // 折叠面板
+  body.querySelectorAll('.pg-head').forEach(btn => {
+    btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+  });
+  // 形状切换
+  $('shapeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button[data-shape]') : null;
+    if (!b) return;
+    changeShape(b.dataset.shape);
+  });
+  // 尺寸输入
+  $('inpW').addEventListener('change', () => onSizeInput('w', $('inpW').value));
+  $('inpH').addEventListener('change', () => onSizeInput('h', $('inpH').value));
+  // 滑块 / 颜色 / 开关
+  body.addEventListener('input', (e) => {
+    const t = e.target;
+    const el = getSelected(); if (!el) return;
+    if (t.matches('input[type="range"][data-key]')) {
+      if (!paramSnap) paramSnap = snapshotState();
+      const key = t.dataset.key;
+      const v = parseFloat(t.value);
+      setParam(el, key, v);
+      setRangeFill(t);
+      const out = $('out-' + key);
+      if (out) out.textContent = formatParam(key, v);
+      afterParamChange(el);
+    } else if (t.id === 'inpTintColor') {
+      if (!paramSnap) paramSnap = snapshotState();
+      const rgb = hexToRgb(t.value);
+      el.params.tint[0] = rgb[0]; el.params.tint[1] = rgb[1]; el.params.tint[2] = rgb[2];
+      el.dirty = true;
+      afterParamChange(el);
+    }
+  });
+  body.addEventListener('change', (e) => {
+    const t = e.target;
+    const el = getSelected(); if (!el) return;
+    if (t.id === 'chkShadow') {
+      const snap = snapshotState();
+      el.params.shadow = !!t.checked;
+      el.dirty = true;
+      pushHistory(snap);
+      afterParamChange(el);
+      return;
+    }
+    if (t.matches('input[type="range"][data-key]') || t.id === 'inpTintColor') {
+      if (paramSnap) { pushHistory(paramSnap); paramSnap = null; }
+    }
+  });
+  $('btnResetPreset').addEventListener('click', resetPresetParams);
+}
+
+function sliderRow(key, tip) {
+  const s = SLIDERS[key];
+  return '<div class="prow" data-row="' + key + '">' +
+    '<div class="prow-top"><span class="prow-label">' + s.label +
+      (tip ? ' <em class="tip" title="' + tip + '">?</em>' : '') +
+    '</span><output class="prow-val" id="out-' + key + '"></output></div>' +
+    '<input type="range" data-key="' + key + '" min="' + s.min + '" max="' + s.max + '" step="' + s.step + '" value="' + s.min + '" aria-label="' + s.label + '">' +
+  '</div>';
+}
+function setRangeFill(input) {
+  if (!input) return;
+  const min = parseFloat(input.min), max = parseFloat(input.max), v = parseFloat(input.value);
+  const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
+  input.style.setProperty('--p', clamp(p, 0, 100).toFixed(2) + '%');
+}
+function formatParam(key, v) {
+  const s = SLIDERS[key];
+  if (!s) return String(v);
+  return Number(v).toFixed(s.fmt) + (s.suffix || '');
+}
+function getParam(el, key) {
+  const p = el.params;
+  if (key === 'cornerRadius') return el.cornerRadius;
+  if (key === 'roundness') return p.roundness;
+  if (key === 'tintAlpha') return p.tint[3];
+  if (key === 'glareDirDeg') return p.glareDirectionOffset * 180 / PI;
+  return p[key];
+}
+function setParam(el, key, v) {
+  const p = el.params;
+  if (key === 'cornerRadius') { el.cornerRadius = v; return; }
+  if (key === 'roundness') { p.roundness = v; el.dirty = true; return; }
+  if (key === 'tintAlpha') { p.tint[3] = v; el.dirty = true; return; }
+  if (key === 'glareDirDeg') { p.glareDirectionOffset = v * PI / 180; el.dirty = true; return; }
+  p[key] = v; el.dirty = true;
+}
+
+function syncParamUI() {
+  const el = getSelected();
+  const sec = $('secParams');
+  if (!el) { sec.hidden = true; return; }
+  sec.hidden = false;
+  $('paramTarget').textContent = '· ' + el.name + ' / ' + shapeLabel(el.shape);
+  $('paramsBody').querySelectorAll('#shapeSeg button').forEach(b => b.classList.toggle('active', b.dataset.shape === el.shape));
+  const inpW = $('inpW'), inpH = $('inpH');
+  inpW.value = Math.round(el.w); inpH.value = Math.round(el.h);
+  inpW.max = Math.round(state.img.w); inpH.max = Math.round(state.img.h);
+  const cornerRow = $('paramsBody').querySelector('[data-row="cornerRadius"]');
+  if (cornerRow) cornerRow.classList.toggle('disabled', el.shape !== 'rect');
+  $('paramsBody').querySelectorAll('input[type="range"][data-key]').forEach(input => {
+    const key = input.dataset.key;
+    const s = SLIDERS[key];
+    if (!s) return;
+    if (key === 'cornerRadius') input.max = Math.max(1, Math.round(Math.min(el.w, el.h) / 2));
+    if (key === 'glareDirDeg') { input.min = s.min; input.max = s.max; }
+    let v = getParam(el, key);
+    if (v === undefined || v === null || Number.isNaN(v)) v = s.min;
+    input.value = v;
+    setRangeFill(input);
+    const out = $('out-' + key);
+    if (out) out.textContent = formatParam(key, parseFloat(input.value));
+  });
+  $('inpTintColor').value = rgbToHex(el.params.tint[0], el.params.tint[1], el.params.tint[2]);
+  $('chkShadow').checked = !!el.params.shadow;
+}
+
+function afterParamChange(el) {
+  syncLayerSub(el);
+  syncPresetActive();
+  requestRender();
+  // 圆角变化时同步选择框圆角
+  updateSelectionUI(false);
+}
+
+function syncLayerSub(el) {
+  const row = $('layerList').querySelector('[data-id="' + el.id + '"]');
+  if (row) {
+    const sub = row.querySelector('.layer-sub');
+    if (sub) sub.textContent = subLabel(el);
+  }
+}
+
+function renderLayerList() {
+  const list = $('layerList');
+  const n = state.elements.length;
+  $('layerCount').textContent = String(n);
+  $('emptyLayers').hidden = n > 0;
+  const rows = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const el = state.elements[i];
+    const p = PRESETS[el.preset];
+    const sel = el.id === state.selectedId;
+    rows.push('<li class="layer-row' + (sel ? ' selected' : '') + (el.visible === false ? ' hidden-el' : '') + '" data-id="' + el.id + '">' +
+      '<span class="layer-ico">' + I[el.shape] + '</span>' +
+      '<span class="layer-main"><span class="layer-name">' + el.name + '</span><span class="layer-sub">' + subLabel(el) + '</span></span>' +
+      '<button class="icon-mini" type="button" data-act="vis" title="' + (el.visible === false ? '显示' : '隐藏') + '" aria-label="显示或隐藏">' + (el.visible === false ? I.eyeOff : I.eye) + '</button>' +
+      '<button class="icon-mini" type="button" data-act="dup" title="复制" aria-label="复制">' + I.copy + '</button>' +
+      '<button class="icon-mini danger" type="button" data-act="del" title="删除" aria-label="删除">' + I.trash + '</button>' +
+    '</li>');
+  }
+  list.innerHTML = rows.join('');
+}
+$('layerList').addEventListener('click', (e) => {
+  const row = e.target.closest ? e.target.closest('.layer-row') : null;
+  if (!row) return;
+  const id = row.dataset.id;
+  const actBtn = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (actBtn) {
+    e.stopPropagation();
+    const act = actBtn.dataset.act;
+    if (act === 'vis') toggleVisible(id);
+    else if (act === 'dup') duplicateElement(id);
+    else if (act === 'del') deleteElement(id);
+    return;
+  }
+  selectElement(id);
+});
+
+function syncPresetActive() {
+  const el = getSelected();
+  const activeKey = el ? ((el.preset && !el.dirty) ? el.preset : null) : state.newPreset;
+  $('presetGrid').querySelectorAll('.preset-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.preset === activeKey);
+  });
+  $('presetHint') && ($('presetHint').textContent = '');
+}
+function syncMergeUI() {
+  $('chkMerge').checked = state.mergeMode;
+  $('btnMerge').classList.toggle('active', state.mergeMode);
+  $('mergeNote').hidden = !state.mergeMode;
+  const rng = $('rngMergeSmooth');
+  rng.value = state.mergeSmoothness;
+  $('valMergeSmooth').textContent = Number(state.mergeSmoothness).toFixed(2);
+  setRangeFill(rng);
+}
+function syncImageCard() {
+  const has = !!state.img;
+  document.body.classList.toggle('has-image', has);
+  document.body.classList.toggle('no-image', !has);
+  $('stageEmpty').hidden = has;
+  canvasShell.hidden = !has;
+  $('stageBar').hidden = !has;
+  if (!has) {
+    $('imgDims').textContent = '—';
+    $('imgName').textContent = '尚未选择图片';
+    $('imgSub').textContent = 'JPG / PNG / WebP / GIF 首帧 · 支持粘贴';
+    $('imgThumb').innerHTML = '<svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>';
+    return;
+  }
+  const im = state.img;
+  $('imgDims').textContent = im.w + ' × ' + im.h + ' px';
+  $('imgName').textContent = im.name || '图片';
+  $('imgSub').textContent = '已载入 · 拖动玻璃移动，拖角点缩放';
+  const tc = document.createElement('canvas');
+  const tw = 132, th = Math.max(1, Math.round(tw * im.h / Math.max(1, im.w)));
+  tc.width = Math.max(1, Math.round(66 * 2)); tc.height = Math.max(1, Math.round(50 * 2));
+  const tx = tc.getContext('2d');
+  // cover 裁剪
+  const tr = tc.width / tc.height, ir = im.w / im.h;
+  let sw = im.w, sh = im.h, sx = 0, sy = 0;
+  if (ir > tr) { sw = im.h * tr; sx = (im.w - sw) / 2; } else { sh = im.w / tr; sy = (im.h - sh) / 2; }
+  try {
+    tx.drawImage(im.source, sx, sy, sw, sh, 0, 0, tc.width, tc.height);
+    const holder = $('imgThumb'); holder.innerHTML = ''; holder.appendChild(tc);
+  } catch (e) { /* noop */ }
+}
+function syncAll() {
+  if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
+  syncImageCard();
+  renderLayerList();
+  syncPresetActive();
+  syncMergeUI();
+  syncParamUI();
+  updateUndoButtons();
+  updateSelectionUI(false);
+  if (state.compare !== undefined) compareTag.hidden = !state.compare;
+}
+
+/* ============================================================================
+ *  编辑操作
+ * ========================================================================== */
+function selectElement(id) {
+  if (paramSnap) { pushHistory(paramSnap); paramSnap = null; }
+  if (state.selectedId === id) return;
+  state.selectedId = id;
+  renderLayerList();
+  syncPresetActive();
+  syncParamUI();
+  updateSelectionUI(false);
+  requestRender();
+}
+function addElement(shape, presetKey) {
+  if (!state.img) return;
+  const snap = snapshotState();
+  const el = makeElement(shape, presetKey || state.newPreset);
+  state.elements.push(el);
+  state.selectedId = el.id;
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+  return el;
+}
+function applyPreset(key) {
+  const P = PRESETS[key];
+  if (!P) return;
+  state.newPreset = key;
+  const el = getSelected();
+  if (el) {
+    const snap = snapshotState();
+    el.params = clone(P.params);
+    el.preset = key;
+    el.dirty = false;
+    pushHistory(snap);
+    syncAll();
+    requestRender();
+  } else {
+    syncPresetActive();
+    showToast('新玻璃将使用「' + P.name + ' ' + P.en + '」样式', 1800);
+  }
+}
+function resetPresetParams() {
+  const el = getSelected(); if (!el) return;
+  const P = PRESETS[el.preset] || PRESETS[state.newPreset];
+  if (!P) return;
+  const snap = snapshotState();
+  el.params = clone(P.params);
+  el.dirty = false;
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+  showToast('已恢复「' + P.name + '」预设参数', 1500);
+}
+function changeShape(shape) {
+  const el = getSelected(); if (!el || el.shape === shape) return;
+  const snap = snapshotState();
+  const W = state.img.w, H = state.img.h;
+  const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
+  if (shape === 'circle') {
+    const s = Math.round(Math.min(Math.max(Math.min(el.w, el.h), 24), Math.min(W, H)));
+    el.w = s; el.h = s;
+    el.x = Math.round(clamp(cx - s / 2, 0, Math.max(0, W - s)));
+    el.y = Math.round(clamp(cy - s / 2, 0, Math.max(0, H - s)));
+  } else if (shape === 'capsule') {
+    if (el.shape === 'circle') {
+      const nh = el.h;
+      const nw = Math.min(Math.round(nh * 3.2), Math.round(W * 0.88));
+      el.w = nw; el.h = nh;
+      el.x = Math.round(clamp(cx - nw / 2, 0, Math.max(0, W - nw)));
+      el.y = Math.round(clamp(cy - nh / 2, 0, Math.max(0, H - nh)));
+    }
+  } else {
+    if (!el.cornerRadius || el.cornerRadius >= Math.min(el.w, el.h) / 2 - 0.5) {
+      el.cornerRadius = Math.round(Math.min(el.w, el.h) * 0.24);
+    }
+  }
+  el.shape = shape;
+  syncRadius(el);
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+}
+function onSizeInput(dim, raw) {
+  const el = getSelected(); if (!el) return;
+  let v = Math.round(parseFloat(raw));
+  if (!Number.isFinite(v)) { syncParamUI(); return; }
+  const W = state.img.w, H = state.img.h;
+  const snap = snapshotState();
+  if (el.shape === 'circle') {
+    const s = clamp(v, 16, Math.min(W, H));
+    const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
+    el.w = el.h = s;
+    el.x = Math.round(clamp(cx - s / 2, 0, Math.max(0, W - s)));
+    el.y = Math.round(clamp(cy - s / 2, 0, Math.max(0, H - s)));
+  } else if (dim === 'w') {
+    el.w = clamp(v, 16, W - el.x);
+  } else {
+    el.h = clamp(v, 16, H - el.y);
+  }
+  syncRadius(el);
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+}
+function deleteElement(id) {
+  const el = getEl(id); if (!el) return;
+  const snap = snapshotState();
+  const idx = state.elements.indexOf(el);
+  state.elements.splice(idx, 1);
+  if (state.selectedId === id) {
+    const next = state.elements[Math.min(idx, state.elements.length - 1)] || null;
+    state.selectedId = next ? next.id : null;
+  }
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+}
+function duplicateElement(id) {
+  const el = getEl(id); if (!el) return;
+  const snap = snapshotState();
+  const copy = clone(el);
+  copy.id = uid();
+  copy.name = '玻璃 ' + (state.seq++);
+  copy.x = Math.round(clamp(el.x + Math.round(18 * Math.min(1, state.img.w / 1200 + 0.4)), 0, state.img.w - el.w));
+  copy.y = Math.round(clamp(el.y + Math.round(18 * Math.min(1, state.img.h / 1200 + 0.4)), 0, state.img.h - el.h));
+  const idx = state.elements.indexOf(el);
+  state.elements.splice(idx + 1, 0, copy);
+  state.selectedId = copy.id;
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+}
+function toggleVisible(id) {
+  const el = getEl(id); if (!el) return;
+  const snap = snapshotState();
+  el.visible = !(el.visible !== false);
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+}
+function toggleMerge(force) {
+  if (!state.img) return;
+  const next = force !== undefined ? !!force : !state.mergeMode;
+  if (state.mergeMode === next) { syncMergeUI(); return; }
+  const snap = snapshotState();
+  state.mergeMode = next;
+  if (next && !getSelected()) {
+    const vis = state.elements.filter(e => e.visible !== false);
+    if (vis.length) state.selectedId = vis[vis.length - 1].id;
+  }
+  pushHistory(snap);
+  syncAll();
+  requestRender();
+  showToast(next ? '容器融合已开启：拖动玻璃靠近，它们会像液滴一样平滑融合' : '容器融合已关闭', 2200);
+}
+
+$('chkMerge').addEventListener('change', (e) => toggleMerge(e.target.checked));
+$('btnMerge').addEventListener('click', () => toggleMerge());
+$('rngMergeSmooth').addEventListener('input', (e) => {
+  if (!mergeSnap) mergeSnap = snapshotState();
+  state.mergeSmoothness = parseFloat(e.target.value);
+  $('valMergeSmooth').textContent = state.mergeSmoothness.toFixed(2);
+  setRangeFill(e.target);
+  requestRender();
+});
+$('rngMergeSmooth').addEventListener('change', () => {
+  if (mergeSnap) { pushHistory(mergeSnap); mergeSnap = null; }
+});
+let mergeSnap = null;
+
+/* ============================================================================
+ *  图片加载
+ * ========================================================================== */
+function resetWorkspaceForImage() {
+  state.elements = [];
+  state.selectedId = null;
+  state.mergeMode = false;
+  state.compare = false;
+  state.seq = 1;
+  state.newPreset = 'regular';
+  state.mergeSmoothness = 0.2;
+  history = { past: [], future: [] };
+  paramSnap = null; mergeSnap = null;
+}
+function addStarterTemplate() {
+  const W = state.img.w, H = state.img.h;
+  const base = Math.min(W, H);
+  const h1 = Math.round(clamp(base * 0.135, 40, 150));
+  const w1 = Math.round(Math.min(h1 * 3.55, W * 0.66));
+  const e1 = makeElement('capsule', 'regular', { w: w1, h: h1, x: Math.round((W - w1) / 2), y: Math.round(H * 0.43 - h1 / 2) });
+  const d = Math.round(Math.min(h1 * 1.12, W * 0.3, H * 0.3));
+  const e2 = makeElement('circle', 'lens', {
+    w: d, h: d,
+    x: Math.round(clamp(e1.x + w1 - d * 0.38, 4, Math.max(4, W - d - 4))),
+    y: Math.round(clamp(e1.y + h1 * 0.62, 4, Math.max(4, H - d - 4)))
+  });
+  const h3 = Math.round(h1 * 0.8), w3 = Math.round(h3 * 2.55);
+  const e3 = makeElement('capsule', 'thumb', {
+    w: w3, h: h3,
+    x: Math.round(clamp(e1.x - w3 * 0.16, 4, Math.max(4, W - w3 - 4))),
+    y: Math.round(clamp(e1.y + h1 * 1.5, 4, Math.max(4, H - h3 - 4)))
+  });
+  state.elements = [e1, e2, e3];
+  state.selectedId = e1.id;
+}
+function loadImageSource(source, w, h, name) {
+  if (!renderer) { showToast('当前浏览器无法启用 WebGL2，工具不能运行'); return; }
+  if (!w || !h) { showToast('无法读取图片尺寸'); return; }
+  resetWorkspaceForImage();
+  state.img = { source: source, w: w, h: h, name: name || '图片' };
+  try {
+    renderer.setImage(source, w, h);
+  } catch (err) {
+    console.error(err);
+    showToast('图片载入失败：' + (err && err.message ? err.message : err));
+    state.img = null;
+    syncAll();
+    return;
+  }
+  addStarterTemplate();
+  syncAll();
+  layoutStage();
+  requestRender();
+  showToast('已载入「' + state.img.name + '」· 拖动玻璃移动，拖角点缩放', 2400);
+}
+function loadImageFile(file) {
+  if (!file) return;
+  if (file.type && !file.type.startsWith('image/')) {
+    showToast('请选择图片文件（JPG / PNG / WebP / GIF）');
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    loadImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height, (file.name || '图片').replace(/\.[^.]+$/, ''));
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast('图片解码失败，请换一张 JPG / PNG / WebP 图片');
+  };
+  img.src = url;
+}
+function loadSample(id) {
+  const s = SAMPLES.find(v => v.id === id);
+  if (!s) return;
+  const c = document.createElement('canvas');
+  c.width = SAMPLE_W; c.height = SAMPLE_H;
+  const x = c.getContext('2d');
+  s.draw(x, SAMPLE_W, SAMPLE_H, true);
+  loadImageSource(c, SAMPLE_W, SAMPLE_H, '示例 · ' + s.name);
+}
+
+function buildSampleButtons() {
+  const row = $('sampleRow');
+  if (!row) return;
+  row.innerHTML = '';
+  for (const s of SAMPLES) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sample-btn'; b.title = '使用示例图片：' + s.name;
+    const c = document.createElement('canvas');
+    c.width = 236; c.height = 148;
+    try { s.draw(c.getContext('2d'), 236, 148, false); } catch (e) { /* noop */ }
+    const sp = document.createElement('span'); sp.textContent = s.name;
+    b.appendChild(c); b.appendChild(sp);
+    b.addEventListener('click', () => loadSample(s.id));
+    row.appendChild(b);
+  }
+}
+
+/* 文件选择 / 拖拽 / 粘贴 */
+const fileInput = $('fileInput');
+function pickFile() { fileInput.value = ''; fileInput.click(); }
+fileInput.addEventListener('change', () => { if (fileInput.files && fileInput.files[0]) loadImageFile(fileInput.files[0]); });
+$('btnPickTop').addEventListener('click', pickFile);
+$('btnPick').addEventListener('click', pickFile);
+$('btnPickEmpty').addEventListener('click', pickFile);
+
+let dragDepth = 0;
+window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) stage.classList.add('drag-active'); });
+window.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+window.addEventListener('dragleave', (e) => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) stage.classList.remove('drag-active'); });
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  stage.classList.remove('drag-active');
+  const files = e.dataTransfer && e.dataTransfer.files;
+  if (files && files.length) {
+    const f = Array.from(files).find(x => !x.type || x.type.startsWith('image/')) || files[0];
+    loadImageFile(f);
+  }
+});
+window.addEventListener('paste', (e) => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) {
+      const f = it.getAsFile();
+      if (f) { e.preventDefault(); loadImageFile(f); return; }
+    }
+  }
+});
+
+/* ============================================================================
+ *  舞台按钮 / 对比原图
+ * ========================================================================== */
+document.querySelectorAll('[data-add]').forEach(btn => {
+  btn.addEventListener('click', () => { if (state.img) addElement(btn.dataset.add, state.newPreset); });
+});
+const btnCompare = $('btnCompare');
+function setCompare(on) {
+  if (state.compare === on) return;
+  state.compare = on;
+  compareTag.hidden = !on;
+  btnCompare.classList.toggle('active', on);
+  requestRender();
+}
+btnCompare.addEventListener('pointerdown', (e) => { e.preventDefault(); try { btnCompare.setPointerCapture(e.pointerId); } catch (err) { /* noop */ } setCompare(true); });
+btnCompare.addEventListener('pointerup', () => setCompare(false));
+btnCompare.addEventListener('pointercancel', () => setCompare(false));
+btnCompare.addEventListener('lostpointercapture', () => setCompare(false));
+btnCompare.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ============================================================================
+ *  导出 PNG
+ * ========================================================================== */
+let exportUrl = null;
+let exportBlob = null;
+let exportName = 'liquidglass.png';
+
+function exportFileName(name) {
+  const stem = (name || 'image').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40);
+  return 'liquidglass-' + stem + '.png';
+}
+async function renderExportBlob() {
+  const W = state.img.w, H = state.img.h;
+  const maxDim = 6144, maxArea = 28000000;
+  const scale = Math.min(1, maxDim / W, maxDim / H, Math.sqrt(maxArea / (W * H)));
+  const ew = Math.max(1, Math.round(W * scale)), eh = Math.max(1, Math.round(H * scale));
+  const c = document.createElement('canvas');
+  c.width = ew; c.height = eh;
+  let r = null;
+  try {
+    r = new GlassRenderer(c, { preserveDrawingBuffer: true });
+    r.setImage(state.img.source, W, H);
+    r.render(state, ew, eh);
+    const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('无法生成 PNG 数据');
+    return { blob, w: ew, h: eh, scale };
+  } finally {
+    if (r) r.dispose();
+  }
+}
+let exporting = false;
+async function doExport() {
+  if (!state.img) { showToast('请先选择一张图片'); return; }
+  if (exporting) return;
+  exporting = true;
+  showToast('正在按原图分辨率渲染…', 0);
+  await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+  let result;
+  try {
+    result = await renderExportBlob();
+  } catch (err) {
+    console.error(err);
+    exporting = false;
+    showToast('导出失败：' + (err && err.message ? err.message : err), 3200);
+    return;
+  }
+  exporting = false;
+  if (exportUrl) { try { URL.revokeObjectURL(exportUrl); } catch (e) { /* noop */ } }
+  exportBlob = result.blob;
+  exportUrl = URL.createObjectURL(result.blob);
+  exportName = exportFileName(state.img.name);
+  const meta = result.w + ' × ' + result.h + ' px · PNG · ' + fmtSize(result.blob.size) + (result.scale < 0.999 ? ' · 已按 ' + Math.round(result.scale * 100) + '% 缩放导出' : '');
+  $('exportPreview').src = exportUrl;
+  $('exportMeta').textContent = meta;
+  const dl = $('btnDownload');
+  dl.href = exportUrl; dl.download = exportName;
+  $('exportModal').hidden = false;
+  toastEl.classList.remove('show');
+  // 尝试自动下载
+  try {
+    const a = document.createElement('a');
+    a.href = exportUrl; a.download = exportName;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { /* noop */ }
+}
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function closeExportModal() {
+  $('exportModal').hidden = true;
+  $('exportPreview').src = BLANK_IMG;
+  if (exportUrl) { try { URL.revokeObjectURL(exportUrl); } catch (e) { /* noop */ } }
+  exportUrl = null;
+}
+$('btnExportTop').addEventListener('click', doExport);
+$('btnCloseExport').addEventListener('click', closeExportModal);
+$('exportModal').addEventListener('click', (e) => { if (e.target === $('exportModal')) closeExportModal(); });
+if (navigator.clipboard && window.ClipboardItem) {
+  const copyBtn = $('btnCopyImg');
+  copyBtn.hidden = false;
+  copyBtn.addEventListener('click', async () => {
+    if (!exportBlob) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': exportBlob })]);
+      showToast('已复制到剪贴板', 1600);
+    } catch (err) {
+      showToast('当前环境不支持复制图片，请点击「下载 PNG」', 2200);
+    }
+  });
+}
+
+/* ============================================================================
+ *  撤销/重做按钮与键盘快捷键
+ * ========================================================================== */
+$('btnUndo').addEventListener('click', undo);
+$('btnRedo').addEventListener('click', redo);
+
+function isTypingTarget(t) {
+  if (!t) return false;
+  const tag = (t.tagName || '').toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable;
+}
+function nudgeSelected(dx, dy) {
+  const el = getSelected(); if (!el) return;
+  const now = performance.now();
+  if (now - nudgeTime > 650) pushHistory(snapshotState());
+  nudgeTime = now;
+  el.x = Math.round(clamp(el.x + dx, 0, state.img.w - el.w));
+  el.y = Math.round(clamp(el.y + dy, 0, state.img.h - el.h));
+  updateSelectionUI(false);
+  requestRender();
+}
+window.addEventListener('keydown', (e) => {
+  if (!$('exportModal').hidden) { if (e.key === 'Escape') closeExportModal(); return; }
+  const typing = isTypingTarget(e.target);
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && !typing && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if (mod && !typing && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
+  if (typing) return;
+  if (!state.img) return;
+  const el = getSelected();
+  if (e.key === 'Escape') { if (state.selectedId) selectElement(null); return; }
+  if (!el) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteElement(el.id); return; }
+  if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); duplicateElement(el.id); return; }
+  const step = e.shiftKey ? 10 : 1;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeSelected(-step, 0); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeSelected(step, 0); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); nudgeSelected(0, -step); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); nudgeSelected(0, step); }
+});
+
+/* ============================================================================
+ *  启动
+ * ========================================================================== */
+function boot() {
+  // 渲染器
+  try {
+    renderer = new GlassRenderer(canvas, {});
+  } catch (err) {
+    rendererError = err;
+    if (window.console && console.warn) console.warn('WebGL2 unavailable:', err);
+    $('stageEmpty').innerHTML = '<div class="empty-card" style="border-style:solid"><div class="empty-orb" aria-hidden="true"></div>' +
+      '<h2>无法启用 WebGL2</h2><p>这个工具用 WebGL2 实时运行 LiquidGlassKit 的着色器。请换用较新的 Chrome / Edge / Safari / Firefox 打开，并确认浏览器已开启硬件加速。<br><span style="color:var(--faint)">' + String(err && err.message || err) + '</span></p></div>';
+  }
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showToast('WebGL 渲染上下文丢失，请刷新页面重试', 3200); });
+  buildPresetGrid();
+  buildParamsPanel();
+  buildSampleButtons();
+  syncAll();
+  updateUndoButtons();
+}
+
+// 测试/调试钩子（不影响正常使用）
+window.__lg = {
+  state,
+  get renderer() { return renderer; },
+  loadSample, loadImageSource, addElement, applyPreset, selectElement,
+  renderExportBlob, doExport, undo, redo, syncAll, layoutStage, requestRender,
+  snapshotState, restoreSnapshot, PRESETS, PRESET_ORDER, getSelected
+};
+
+boot();
+</script>
 </body>
 </html>
